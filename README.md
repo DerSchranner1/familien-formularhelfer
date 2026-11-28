@@ -15,9 +15,20 @@ Die Website ist reines statisches HTML. Es gibt keinen Server, der Daten entgege
 |---|---|
 | **Daten** | Ein Profil für Mutter, Partner:in, Anschrift, Familienstand, Bank, Kind und Planung. Prüft IBAN und Steuer-ID auf Tippfehler. |
 | **Fristen** | Zeitleiste ab dem errechneten Entbindungstermin, die sich mit dem echten Geburtsdatum neu berechnet: Mutterschaftsgeld, Mutterschutz (inkl. Verlängerung bei Früh- und Mehrlingsgeburt), Elternzeit-Anmeldung (7-Wochen-Frist), Standesamt, Krankenkasse, Elterngeld (3 Monate rückwirkend), Kindergeld (6 Monate rückwirkend), Kita. Zum Abhaken. |
+| **Checkliste** | Alle Formulare und Anträge, die für **eure** Situation anfallen, nach Phasen sortiert (Schwangerschaft, Geburt, erste Monate, später). Abhaken in zwei Stufen („eingereicht“, „Bescheid erhalten“), Unterlagen pro Antrag einzeln abhakbar, Notizfeld für Aktenzeichen, druckbar. |
 | **Anträge** | Für 11 Vorgänge: wo der Antrag hingeht, welche Unterlagen du brauchst, und alle Werte mit Kopier-Knopf (ideal für Online-Portale wie ElterngeldDigital). Fertige Briefe: Mitteilung der Schwangerschaft an den Arbeitgeber, Elternzeit-Anmeldung für beide Elternteile, Datenblatt. Drucken, als PDF speichern oder per Handy teilen. |
 | **PDF** | Du lädst ein offizielles, ausfüllbares PDF (z. B. Kindergeld KG1 und Anlage Kind). Die App erkennt die Felder, trägt deine Daten ein, und du lädst das fertige PDF herunter oder teilst es. Die Zuordnung pro Formular wird gemerkt. |
 | **Sichern** | Datensicherung als Datei, optional mit Passwort verschlüsselt (AES-256-GCM). Import aus Datei oder als Text: JSON oder Zeilen wie `mutter.vorname: Anna`. |
+
+## Angepasst an eure Situation
+
+Je nach Erwerbsstatus unter „Daten“ (für beide Elternteile) ändern sich Fristen, Checkliste, Unterlagen und Briefe:
+
+- **Angestellte:** Mutterschaftsgeld über die Krankenkasse oder das Bundesamt für Soziale Sicherung, Arbeitgeberzuschuss, Elternzeit-Anmeldung nach § 16 BEEG.
+- **Beamt:innen:** kein Mutterschaftsgeld (die Bezüge laufen weiter), Mitteilung und Elternzeit-Antrag an die Dienststelle nach den Vorschriften von Bund bzw. Land, Kind bei der Beihilfe melden, Familienzuschlag bei der Bezügestelle beantragen, Rechnungen bei PKV und Beihilfe einreichen, Hinweis auf eine eventuell eigene Familienkasse des Dienstherrn.
+- **Selbstständige:** Absicherung im Mutterschutz klären (Krankengeld-Wahlerklärung/-Wahltarif, Künstlersozialkasse oder privates Krankentagegeld), Steuer-Vorauszahlungen herabsetzen (fertiger Brief ans Finanzamt), Elterngeld nach dem Gewinn des Vorjahres mit späterem Gewinnnachweis, max. 32 Wochenstunden während des Bezugs.
+- **Privat Versicherte:** Kindernachversicherung innerhalb von 2 Monaten, Hinweis auf § 10 Abs. 3 SGB V bei verheirateten Eltern mit einem privat versicherten Elternteil.
+- **Bürgergeld / ALG I / alleinerziehend:** Mehrbedarf und Erstausstattung beim Jobcenter, Mutterschaftsgeld in Höhe des Arbeitslosengelds, Unterhaltsvorschuss.
 
 ## Datenschutz, so wie gebaut
 

@@ -1,6 +1,6 @@
 // Service Worker: hält die App für den Offline-Betrieb im Cache.
 // Er speichert nur die App-Dateien selbst, niemals Nutzerdaten, und lädt nichts von fremden Servern.
-const CACHE = 'formularhelfer-00e5e0ceed';
+const CACHE = 'formularhelfer-278086bb64';
 const ASSETS = [
   './',
   './index.html',
