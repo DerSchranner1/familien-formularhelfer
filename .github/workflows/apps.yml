@@ -1,9 +1,12 @@
-# Baut bei jeder neuen Version (Git-Tag v1.2.3) die Apps und stellt sie als GitHub-Release bereit:
+# Baut die Apps und stellt sie als GitHub-Release bereit:
 #   - Android-APK            Familien-Formularhelfer.apk
 #   - Windows-Installer      Familien-Formularhelfer-Windows-Setup.exe
 #   - macOS (Apple + Intel)  Familien-Formularhelfer-macOS.dmg
 #   - Linux                  Familien-Formularhelfer-Linux.AppImage
 # Die Download-Links auf der Startseite zeigen immer auf das neueste Release.
+#
+# Neue Version veröffentlichen: Versionsnummer in package.json erhöhen (z. B. 1.0.1) und auf main pushen.
+# Gibt es zu dieser Version schon ein Release, wird nichts gebaut. Manuell: Actions → „Apps bauen“ → Run workflow.
 #
 # Einmalig nötig für die Android-App: Repository-Secret ANDROID_KEYSTORE_PASSWORD
 # (Settings → Secrets and variables → Actions). Damit wird beim ersten Bauen ein Signaturschlüssel
@@ -12,6 +15,8 @@ name: Apps bauen
 
 on:
   push:
+    branches: [main]
+    paths: ['package.json', '.github/workflows/apps.yml']
     tags: ['v*']
   workflow_dispatch:
 
@@ -23,8 +28,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  prepare:
+    name: Version bestimmen
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      skip: ${{ steps.v.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then VER="${GITHUB_REF_NAME#v}"; else VER="$(node -p "require('./package.json').version")"; fi
+          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Ungültige Version: $VER"; exit 1; }
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VER" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            echo "Release v$VER gibt es schon, nichts zu tun. Für eine neue Version die Nummer in package.json erhöhen."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Baue Version $VER"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
   web:
     name: Web-App bauen
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -41,10 +71,11 @@ jobs:
 
   android:
     name: Android-APK
-    needs: web
+    needs: [prepare, web]
     runs-on: ubuntu-latest
     env:
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      VER: ${{ needs.prepare.outputs.version }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -59,10 +90,8 @@ jobs:
           name: web-app
           path: docs/app
 
-      - name: Versionsnummer aus dem Tag
+      - name: Versionsnummer
         run: |
-          VER="${GITHUB_REF_NAME#v}"
-          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || VER="1.0.0"
           IFS=. read -r MA MI PA <<< "$VER"
           echo "APP_VERSION_NAME=$VER" >> "$GITHUB_ENV"
           echo "APP_VERSION_CODE=$((MA*10000 + MI*100 + PA))" >> "$GITHUB_ENV"
@@ -108,9 +137,10 @@ jobs:
             "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK" | head -5
             cp "$APK" out/Familien-Formularhelfer.apk
           else
+            ls -la native/android/app/build/outputs/apk/release/ || true
             echo "::warning::Keine APK: Das Secret ANDROID_KEYSTORE_PASSWORD fehlt. Siehe Kommentar oben in dieser Datei."
-            echo "### Android-APK nicht gebaut" >> "$GITHUB_STEP_SUMMARY"
-            echo "Lege das Repository-Secret **ANDROID_KEYSTORE_PASSWORD** an und starte den Lauf neu." >> "$GITHUB_STEP_SUMMARY"
+            echo "### Android-APK nicht veröffentlicht" >> "$GITHUB_STEP_SUMMARY"
+            echo "Die App wurde gebaut, aber nicht signiert. Lege das Repository-Secret **ANDROID_KEYSTORE_PASSWORD** an und starte den Lauf neu." >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v6
         with:
@@ -121,7 +151,7 @@ jobs:
 
   desktop:
     name: Desktop (${{ matrix.name }})
-    needs: web
+    needs: [prepare, web]
     strategy:
       fail-fast: false
       matrix:
@@ -142,9 +172,9 @@ jobs:
       - name: Desktop-App bauen
         working-directory: desktop
         shell: bash
+        env:
+          VER: ${{ needs.prepare.outputs.version }}
         run: |
-          VER="${GITHUB_REF_NAME#v}"
-          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || VER="1.0.0"
           npm ci
           npm version "$VER" --no-git-tag-version --allow-same-version
           npm run dist
@@ -156,8 +186,8 @@ jobs:
 
   release:
     name: Release veröffentlichen
-    needs: [android, desktop]
-    if: ${{ !cancelled() && needs.desktop.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
+    needs: [prepare, android, desktop]
+    if: ${{ !cancelled() && needs.desktop.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v7
@@ -173,7 +203,9 @@ jobs:
           cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
-          name: Familien-Formularhelfer ${{ github.ref_name }}
+          tag_name: v${{ needs.prepare.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Familien-Formularhelfer ${{ needs.prepare.outputs.version }}
           make_latest: true
           files: files/*
           body: |

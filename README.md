@@ -100,8 +100,8 @@ npm start         # lokal testen unter http://localhost:8080
 ### Neue App-Version veröffentlichen
 
 1. Änderungen machen, `npm run build`, committen und pushen (die Website aktualisiert sich damit sofort).
-2. Versionsnummer in `package.json` erhöhen und einen Tag pushen, z. B. `git tag v1.0.1 && git push origin v1.0.1`.
-3. GitHub baut dann automatisch APK, Windows-, Mac- und Linux-Version und veröffentlicht sie als Release. Die Links auf der Startseite zeigen immer auf die neueste Version.
+2. Versionsnummer in `package.json` erhöhen (z. B. `1.0.1`), committen und auf `main` pushen.
+3. GitHub baut dann automatisch APK, Windows-, Mac- und Linux-Version und veröffentlicht sie als Release `v1.0.1` (der Tag wird dabei automatisch angelegt). Die Links auf der Startseite zeigen immer auf die neueste Version. Manuell geht es auch über *Actions → Apps bauen → Run workflow*.
 
 **Einmalig für die Android-App:** Unter *Settings → Secrets and variables → Actions* ein Repository-Secret `ANDROID_KEYSTORE_PASSWORD` mit einem langen, zufälligen Passwort anlegen (z. B. aus dem Passwortmanager) und gut aufbewahren. Beim ersten Bauen wird damit der Signaturschlüssel erzeugt und verschlüsselt im Branch `android-signing` abgelegt. Alle späteren Versionen werden mit demselben Schlüssel signiert, sodass Updates einfach über die installierte App installiert werden können. Ohne das Secret entstehen nur die Desktop-Versionen.
 
