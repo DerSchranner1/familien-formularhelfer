@@ -1,0 +1,54 @@
+{
+  "name": "familien-formularhelfer",
+  "productName": "Familien-Formularhelfer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Alle Anträge rund um Schwangerschaft und Geburt: einmal eingeben, nichts vergessen. Daten bleiben auf dem Gerät.",
+  "author": "DerSchranner1",
+  "homepage": "https://derschranner1.github.io/familien-formularhelfer/",
+  "main": "main.js",
+  "scripts": {
+    "copy-app": "node -e \"const fs=require('fs');fs.rmSync('app',{recursive:true,force:true});fs.cpSync('../docs/app','app',{recursive:true});fs.rmSync('app/sw.js',{force:true});fs.mkdirSync('build',{recursive:true});fs.copyFileSync('../public/icons/icon-512.png','build/icon.png')\"",
+    "start": "npm run copy-app && electron .",
+    "dist": "npm run copy-app && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.3.2",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "io.github.derschranner1.formularhelfer",
+    "productName": "Familien-Formularhelfer",
+    "copyright": "Familien-Formularhelfer",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "app/**/*", "package.json"],
+    "icon": "build/icon.png",
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "Familien-Formularhelfer-Windows-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Familien-Formularhelfer",
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "Familien-Formularhelfer-macOS.${ext}"
+    },
+    "dmg": { "title": "Familien-Formularhelfer" },
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }],
+      "category": "Office",
+      "artifactName": "Familien-Formularhelfer-Linux.${ext}"
+    }
+  }
+}

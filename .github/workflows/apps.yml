@@ -1,0 +1,188 @@
+# Baut bei jeder neuen Version (Git-Tag v1.2.3) die Apps und stellt sie als GitHub-Release bereit:
+#   - Android-APK            Familien-Formularhelfer.apk
+#   - Windows-Installer      Familien-Formularhelfer-Windows-Setup.exe
+#   - macOS (Apple + Intel)  Familien-Formularhelfer-macOS.dmg
+#   - Linux                  Familien-Formularhelfer-Linux.AppImage
+# Die Download-Links auf der Startseite zeigen immer auf das neueste Release.
+#
+# Einmalig nötig für die Android-App: Repository-Secret ANDROID_KEYSTORE_PASSWORD
+# (Settings → Secrets and variables → Actions). Damit wird beim ersten Bauen ein Signaturschlüssel
+# erzeugt, verschlüsselt im Branch "android-signing" abgelegt und bei jedem Update wiederverwendet.
+name: Apps bauen
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  web:
+    name: Web-App bauen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v6
+        with:
+          name: web-app
+          path: docs/app
+          retention-days: 3
+
+  android:
+    name: Android-APK
+    needs: web
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v7
+        with:
+          name: web-app
+          path: docs/app
+
+      - name: Versionsnummer aus dem Tag
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || VER="1.0.0"
+          IFS=. read -r MA MI PA <<< "$VER"
+          echo "APP_VERSION_NAME=$VER" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=$((MA*10000 + MI*100 + PA))" >> "$GITHUB_ENV"
+
+      - name: Signaturschlüssel bereitstellen
+        if: env.ANDROID_KEYSTORE_PASSWORD != ''
+        run: |
+          KS="$RUNNER_TEMP/release.p12"
+          if git fetch --depth=1 origin android-signing 2>/dev/null; then
+            git show FETCH_HEAD:release.p12.enc > "$RUNNER_TEMP/release.p12.enc"
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 1000000 -in "$RUNNER_TEMP/release.p12.enc" -out "$KS" -pass env:ANDROID_KEYSTORE_PASSWORD \
+              || { echo "::error::Der Signaturschlüssel ließ sich nicht entschlüsseln. Stimmt ANDROID_KEYSTORE_PASSWORD noch?"; exit 1; }
+            echo "Vorhandener Signaturschlüssel wird verwendet."
+          else
+            echo "Erster Lauf: neuer Signaturschlüssel wird erzeugt."
+            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias formularhelfer \
+              -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEYSTORE_PASSWORD \
+              -keyalg RSA -keysize 4096 -validity 20000 -dname "CN=Familien-Formularhelfer, O=DerSchranner1, C=DE"
+            WT="$RUNNER_TEMP/signing"
+            git init -q "$WT"
+            openssl enc -aes-256-cbc -pbkdf2 -iter 1000000 -salt -in "$KS" -out "$WT/release.p12.enc" -pass env:ANDROID_KEYSTORE_PASSWORD
+            printf '%s\n' "Verschlüsselter Android-Signaturschlüssel (AES-256, Passwort nur im Repository-Secret)." "Nicht löschen: Ohne ihn lassen sich App-Updates nicht über die installierte App installieren." > "$WT/README.md"
+            git -C "$WT" add -A
+            git -C "$WT" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Android-Signaturschlüssel (verschlüsselt)"
+            git -C "$WT" push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/android-signing
+          fi
+          echo "ANDROID_KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
+
+      - name: Android-App bauen
+        working-directory: native
+        run: |
+          npm ci
+          npm run sync
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: APK prüfen und einsammeln
+        run: |
+          mkdir -p out
+          APK=native/android/app/build/outputs/apk/release/app-release.apk
+          if [ -n "${ANDROID_KEYSTORE_FILE:-}" ] && [ -f "$APK" ]; then
+            "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK" | head -5
+            cp "$APK" out/Familien-Formularhelfer.apk
+          else
+            echo "::warning::Keine APK: Das Secret ANDROID_KEYSTORE_PASSWORD fehlt. Siehe Kommentar oben in dieser Datei."
+            echo "### Android-APK nicht gebaut" >> "$GITHUB_STEP_SUMMARY"
+            echo "Lege das Repository-Secret **ANDROID_KEYSTORE_PASSWORD** an und starte den Lauf neu." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v6
+        with:
+          name: app-android
+          path: out/*.apk
+          if-no-files-found: ignore
+          retention-days: 3
+
+  desktop:
+    name: Desktop (${{ matrix.name }})
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows, files: 'desktop/dist/*.exe' }
+          - { os: macos-latest, name: macOS, files: 'desktop/dist/*.dmg' }
+          - { os: ubuntu-latest, name: Linux, files: 'desktop/dist/*.AppImage' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v7
+        with:
+          name: web-app
+          path: docs/app
+      - name: Desktop-App bauen
+        working-directory: desktop
+        shell: bash
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || VER="1.0.0"
+          npm ci
+          npm version "$VER" --no-git-tag-version --allow-same-version
+          npm run dist
+      - uses: actions/upload-artifact@v6
+        with:
+          name: app-${{ matrix.name }}
+          path: ${{ matrix.files }}
+          retention-days: 3
+
+  release:
+    name: Release veröffentlichen
+    needs: [android, desktop]
+    if: ${{ !cancelled() && needs.desktop.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: app-*
+          path: files
+          merge-multiple: true
+      - name: Prüfsummen
+        run: |
+          cd files
+          ls -la
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Familien-Formularhelfer ${{ github.ref_name }}
+          make_latest: true
+          files: files/*
+          body: |
+            **Downloads** für Android, Windows, Mac und Linux findest du unten bei „Assets“, oder bequem auf der Startseite:
+            https://derschranner1.github.io/familien-formularhelfer/
+
+            - **Android:** `Familien-Formularhelfer.apk` herunterladen und öffnen; einmalig „Aus dieser Quelle zulassen“.
+            - **Windows:** `Familien-Formularhelfer-Windows-Setup.exe`; bei der Warnung „Weitere Informationen“ → „Trotzdem ausführen“.
+            - **Mac:** `Familien-Formularhelfer-macOS.dmg`; App in „Programme“ ziehen, beim ersten Start Rechtsklick → „Öffnen“.
+            - **Linux:** `Familien-Formularhelfer-Linux.AppImage` ausführbar machen und starten.
+
+            Alle Daten bleiben auf deinem Gerät. Die Prüfsummen stehen in `SHA256SUMS.txt`.

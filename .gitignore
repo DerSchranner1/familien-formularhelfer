@@ -3,3 +3,12 @@ node_modules/
 .DS_Store
 # eigene, echte Daten niemals einchecken
 familiendaten_*.json
+
+# Android- und Desktop-Builds (werden auf GitHub gebaut)
+native/www/
+desktop/app/
+desktop/build/
+desktop/dist/
+*.p12
+*.jks
+*.keystore

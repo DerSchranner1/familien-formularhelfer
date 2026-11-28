@@ -1,13 +1,21 @@
 # Familien-Formularhelfer
 
-**Einmal Daten eingeben, alle Anträge rund um Schwangerschaft und Geburt damit ausfüllen. Läuft als App auf dem Handy, offline, und die Daten bleiben auf dem Gerät.**
+**Einmal Daten eingeben, alle Anträge rund um Schwangerschaft und Geburt damit ausfüllen. Als Website, Android-App und Desktop-Programm, offline, und die Daten bleiben auf dem Gerät.**
 
-## Nutzen
+**Startseite mit allen Downloads:** https://derschranner1.github.io/familien-formularhelfer/
 
-- **Am Handy:** Website öffnen und dann *„Zum Startbildschirm hinzufügen“* (Android: Menü ⋮ → „App installieren“, iPhone: Teilen □↑ → „Zum Home-Bildschirm“). Danach startet sie wie eine normale App und funktioniert auch im Flugmodus.
-- **Am PC:** Website öffnen, oder unter „Sichern“ die App als einzelne HTML-Datei herunterladen und per Doppelklick öffnen. Das geht ganz ohne Internet.
+## Herunterladen
 
-Die Website ist reines statisches HTML. Es gibt keinen Server, der Daten entgegennimmt, keine Anmeldung, kein Tracking und keine Cookies.
+| Gerät | Download | Hinweis |
+|---|---|---|
+| Im Browser | [App starten](https://derschranner1.github.io/familien-formularhelfer/app/) | ohne Installation; am Handy „Zum Startbildschirm hinzufügen“ |
+| Android | [Familien-Formularhelfer.apk](https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer.apk) | einmalig „Aus dieser Quelle zulassen“ |
+| Windows | [Familien-Formularhelfer-Windows-Setup.exe](https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer-Windows-Setup.exe) | Warnung: „Weitere Informationen“ → „Trotzdem ausführen“ |
+| Mac | [Familien-Formularhelfer-macOS.dmg](https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer-macOS.dmg) | Apple-Chip und Intel; beim ersten Start Rechtsklick → „Öffnen“ |
+| Linux | [Familien-Formularhelfer-Linux.AppImage](https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer-Linux.AppImage) | ausführbar machen und starten |
+| iPhone/iPad | über Safari | Website öffnen → Teilen □↑ → „Zum Home-Bildschirm“ (kein App Store) |
+
+Die Apps sind nicht über App-Stores verteilt und nicht kostenpflichtig signiert, deshalb warnen Android, Windows und macOS beim ersten Öffnen. Alle Versionen enthalten dieselbe App und schicken nichts ins Internet. Es gibt keinen Server, der Daten entgegennimmt, keine Anmeldung, kein Tracking und keine Cookies.
 
 ## Einfach zu bedienen
 
@@ -72,11 +80,15 @@ Dann im Tab PDF auf „Lokale KI fragen“ tippen. Die Vorschläge erscheinen al
 ## Entwickeln
 
 ```
-src/app.html        lesbarer Quellcode der App
-public/             Manifest, Service Worker, Icons
-build.js            baut die fertige App nach docs/ (bettet pdf-lib ein)
-docs/               fertige Website (wird von GitHub Pages ausgeliefert)
-tools/make-icons.js erzeugt die PNG-Icons aus icon.svg
+src/app.html                 lesbarer Quellcode der App
+src/landing.html             Startseite mit Downloads
+public/                      Manifest, Service Worker, Icons
+build.js                     baut docs/ (Startseite) und docs/app/ (App, pdf-lib eingebettet)
+docs/                        fertige Website (GitHub Pages)
+native/                      Android-App (Capacitor), nutzt docs/app
+desktop/                     Desktop-App (Electron) für Windows, macOS, Linux, nutzt docs/app
+.github/workflows/apps.yml   baut APK + Desktop-Installer und veröffentlicht sie als Release
+tools/                       Icons für Web und Android erzeugen
 ```
 
 ```bash
@@ -84,6 +96,14 @@ npm install
 npm run build     # docs/ neu erzeugen; danach committen
 npm start         # lokal testen unter http://localhost:8080
 ```
+
+### Neue App-Version veröffentlichen
+
+1. Änderungen machen, `npm run build`, committen und pushen (die Website aktualisiert sich damit sofort).
+2. Versionsnummer in `package.json` erhöhen und einen Tag pushen, z. B. `git tag v1.0.1 && git push origin v1.0.1`.
+3. GitHub baut dann automatisch APK, Windows-, Mac- und Linux-Version und veröffentlicht sie als Release. Die Links auf der Startseite zeigen immer auf die neueste Version.
+
+**Einmalig für die Android-App:** Unter *Settings → Secrets and variables → Actions* ein Repository-Secret `ANDROID_KEYSTORE_PASSWORD` mit einem langen, zufälligen Passwort anlegen (z. B. aus dem Passwortmanager) und gut aufbewahren. Beim ersten Bauen wird damit der Signaturschlüssel erzeugt und verschlüsselt im Branch `android-signing` abgelegt. Alle späteren Versionen werden mit demselben Schlüssel signiert, sodass Updates einfach über die installierte App installiert werden können. Ohne das Secret entstehen nur die Desktop-Versionen.
 
 Neue Datenfelder ergänzt du in `SCHEMA`, Anträge in `PROCS`, Fristen in `buildTimeline()` und die PDF-Feld-Erkennung in `RULES`. Jede neue Version erzeugt automatisch einen neuen Service-Worker-Hash, und installierte Apps zeigen dann „Neue Version, Aktualisieren“.
 

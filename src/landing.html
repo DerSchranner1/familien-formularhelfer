@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Familien-Formularhelfer</title>
+<meta name="description" content="Alle Anträge rund um Schwangerschaft und Geburt: einmal eingeben, nichts vergessen. Kostenlos, ohne Konto, die Daten bleiben auf deinem Gerät.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191714" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="app/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
+<script>
+  // Wurde früher die alte Version als App auf dem Startbildschirm installiert, direkt in die App springen.
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) location.replace('app/');
+</script>
+<style>
+:root{
+  --bg:#faf7f2; --surface:#ffffff; --surface2:#f3eee6; --text:#2b2722; --muted:#6f675d;
+  --line:#e4ddd2; --accent:#3f7d6e; --accent-ink:#ffffff; --accent-soft:#e3f0ec;
+  --warn:#a5561c; --warn-soft:#fbeadc; --ok:#2f7a3f; --ok-soft:#e2f2e5;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#191714; --surface:#23201c; --surface2:#2c2823; --text:#ece6dc; --muted:#a99f92;
+    --line:#3a352e; --accent:#6fb7a4; --accent-ink:#10201c; --accent-soft:#1f332e;
+    --warn:#e0995e; --warn-soft:#3a2a1d; --ok:#79c58a; --ok-soft:#1e3123; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#191714; --surface:#23201c; --surface2:#2c2823; --text:#ece6dc; --muted:#a99f92;
+  --line:#3a352e; --accent:#6fb7a4; --accent-ink:#10201c; --accent-soft:#1f332e;
+  --warn:#e0995e; --warn-soft:#3a2a1d; --ok:#79c58a; --ok-soft:#1e3123; --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header.hero{padding:48px 0 28px;text-align:center}
+.hero img{width:84px;height:84px;border-radius:20px;box-shadow:var(--shadow)}
+.hero h1{font-size:clamp(28px,6vw,44px);line-height:1.1;letter-spacing:-.02em;margin:18px 0 10px}
+.hero p.sub{font-size:clamp(17px,2.6vw,20px);color:var(--muted);max-width:40ch;margin:0 auto 22px}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+.pill{font-size:13px;font-weight:600;padding:4px 11px;border-radius:99px;background:var(--ok-soft);color:var(--ok)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:650;text-decoration:none;border-radius:12px;padding:13px 22px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;max-width:100%;text-align:center}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:17px;padding:15px 28px}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn small{font-weight:500;opacity:.85}
+.cta{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cta .hint{font-size:14px;color:var(--muted)}
+section{padding:30px 0}
+h2{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+p.lead{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.card h3{margin:6px 0 4px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.ico{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.dl{display:flex;flex-direction:column;gap:10px}
+.dl .card{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.dl .card.rec{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.dl .info{flex:1 1 220px}
+.dl .info b{font-size:17px}
+.dl .info span{display:block;color:var(--muted);font-size:14px}
+.tag{font-size:12px;font-weight:650;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-left:6px;vertical-align:2px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details summary{padding:12px 16px;cursor:pointer;font-weight:600}
+details .body{padding:0 16px 14px;font-size:15px}
+details ol{margin:4px 0 0;padding-left:20px}
+.privacy{background:var(--accent-soft);border-radius:16px;padding:20px}
+.privacy ul{margin:8px 0 0;padding-left:20px}
+footer{padding:30px 0 50px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:20px}
+.themebtn{position:absolute;top:14px;right:16px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center}
+@media (max-width:600px){ header.hero{padding-top:56px} .dl .btn{width:100%} }
+</style>
+</head>
+<body>
+<button class="themebtn" id="themeBtn" aria-label="Darstellung wechseln" title="Darstellung wechseln"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0 0 12 3.5z" fill="currentColor"/></svg></button>
+
+<header class="hero wrap">
+  <img src="app/icons/icon-192.png" alt="" width="84" height="84">
+  <h1>Familien-Formularhelfer</h1>
+  <p class="sub">Alle Anträge rund um Schwangerschaft und Geburt: einmal eingeben, nichts vergessen.</p>
+  <div class="pills"><span class="pill">Kostenlos</span><span class="pill">Ohne Konto</span><span class="pill">Daten bleiben auf deinem Gerät</span><span class="pill">Funktioniert offline</span></div>
+  <div class="cta">
+    <a class="btn primary" href="app/">Jetzt im Browser starten</a>
+    <span class="hint">Keine Installation nötig. Oder als App herunterladen ↓</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>Was die App für dich macht</h2>
+    <p class="lead">Rund um Schwangerschaft und Geburt kommen in Deutschland viele Anträge auf einmal. Der Formularhelfer behält den Überblick.</p>
+    <div class="grid">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l1.5 1.5 3-3M4 12.5l1.5 1.5 3-3M4 18.5l1.5 1.5 3-3M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5"/></svg></div><h3>Checkliste</h3><p>Alle Formulare für eure Situation, in der richtigen Reihenfolge, zum Abhaken. Auch für Beamt:innen und Selbstständige.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></div><h3>Fristen</h3><p>Mutterschutz, Elterngeld, Kindergeld, Elternzeit: alle Termine, berechnet aus dem Entbindungstermin.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div><h3>Anträge &amp; Briefe</h3><p>Fertige Briefe an Arbeitgeber und Finanzamt, alle Werte zum Kopieren und ausfüllbare PDFs automatisch befüllt.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg></div><h3>Tipps</h3><p>Steuerklasse, Steuererklärung, Kündigungsschutz, Kinderarzt und mehr, passend zu euren Angaben.</p></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2>Herunterladen</h2>
+    <p class="lead">Wähle dein Gerät. Alle Versionen können dasselbe und speichern deine Daten nur lokal.</p>
+    <div class="dl">
+      <div class="card" data-os="android">
+        <div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
+        <div class="info"><b>Android</b><span>APK-Datei, direkt installieren (Android 7 oder neuer)</span></div>
+        <a class="btn" href="https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer.apk">APK herunterladen</a>
+      </div>
+      <div class="card" data-os="ios">
+        <div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
+        <div class="info"><b>iPhone &amp; iPad</b><span>Ohne App Store: in Safari öffnen, dann Teilen □↑ und „Zum Home-Bildschirm“</span></div>
+        <a class="btn" href="app/">In Safari öffnen</a>
+      </div>
+      <div class="card" data-os="windows">
+        <div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <div class="info"><b>Windows</b><span>Installationsprogramm für Windows 10 und 11</span></div>
+        <a class="btn" href="https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer-Windows-Setup.exe">Für Windows</a>
+      </div>
+      <div class="card" data-os="mac">
+        <div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <div class="info"><b>Mac</b><span>Für Apple-Chip und Intel (macOS 11 oder neuer)</span></div>
+        <a class="btn" href="https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer-macOS.dmg">Für Mac</a>
+      </div>
+      <div class="card" data-os="linux">
+        <div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <div class="info"><b>Linux</b><span>AppImage, läuft auf den meisten Distributionen</span></div>
+        <a class="btn" href="https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer-Linux.AppImage">Für Linux</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Hilfe bei der Installation</h2>
+    <p class="lead">Die App ist kostenlos und nicht über einen App-Store verteilt. Deshalb zeigt dein Gerät beim ersten Öffnen eine Warnung. Das ist normal.</p>
+    <details data-os="android"><summary>Android: „Unbekannte Apps installieren“</summary><div class="body"><ol>
+      <li>APK herunterladen und in der Benachrichtigung oder im Download-Ordner antippen.</li>
+      <li>Wenn Android fragt: „Einstellungen“ → für deinen Browser „Aus dieser Quelle zulassen“ einschalten.</li>
+      <li>Zurück, „Installieren“ antippen. Falls Google Play Protect warnt: „Trotzdem installieren“.</li>
+    </ol></div></details>
+    <details data-os="windows"><summary>Windows: „Der Computer wurde durch Windows geschützt“</summary><div class="body"><ol>
+      <li>Setup-Datei starten.</li>
+      <li>Bei der blauen Warnung auf „Weitere Informationen“ klicken, dann „Trotzdem ausführen“.</li>
+      <li>Die App erscheint danach im Startmenü und auf dem Desktop.</li>
+    </ol></div></details>
+    <details data-os="mac"><summary>Mac: „kann nicht geöffnet werden, da der Entwickler nicht verifiziert werden kann“</summary><div class="body"><ol>
+      <li>Die .dmg-Datei öffnen und die App in den Ordner „Programme“ ziehen.</li>
+      <li>Im Ordner „Programme“ mit Rechtsklick (oder ctrl-Klick) auf die App → „Öffnen“ → nochmal „Öffnen“.</li>
+      <li>Auf neueren macOS-Versionen: Systemeinstellungen → Datenschutz &amp; Sicherheit → ganz unten „Dennoch öffnen“.</li>
+    </ol></div></details>
+    <details data-os="linux"><summary>Linux: AppImage starten</summary><div class="body"><ol>
+      <li>Datei herunterladen, Rechtsklick → Eigenschaften → „Als Programm ausführen“ erlauben.</li>
+      <li>Oder im Terminal: <code>chmod +x Familien-Formularhelfer-Linux.AppImage</code> und starten.</li>
+    </ol></div></details>
+    <details data-os="ios"><summary>iPhone: als App auf den Home-Bildschirm</summary><div class="body"><ol>
+      <li>Diese Seite in <b>Safari</b> öffnen und „Jetzt im Browser starten“ antippen.</li>
+      <li>Unten auf Teilen □↑ tippen, dann „Zum Home-Bildschirm“.</li>
+      <li>Danach startet der Formularhelfer wie eine App, auch ohne Internet.</li>
+    </ol></div></details>
+  </section>
+
+  <section>
+    <div class="privacy">
+      <h2>Deine Daten gehören dir</h2>
+      <ul>
+        <li>Alles, was du eingibst, bleibt auf deinem Gerät. Es gibt keinen Server, kein Konto und kein Tracking.</li>
+        <li>Die App ist technisch so gebaut, dass sie keine Daten ins Internet schicken kann, auch PDFs werden direkt auf dem Gerät ausgefüllt.</li>
+        <li>Sicherungen kannst du mit einem Passwort verschlüsseln.</li>
+        <li>Der Quellcode ist offen: jede:r kann nachprüfen, was die App macht.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Familien-Formularhelfer · Quellcode auf <a href="https://github.com/DerSchranner1/familien-formularhelfer">GitHub</a> · Alle Hinweise nach bestem Wissen, Stand 2026, keine Rechts- oder Steuerberatung.</p>
+</footer>
+
+<script>
+(function(){
+  // Passendes Gerät hervorheben
+  var ua = navigator.userAgent, os = 'windows';
+  if (/android/i.test(ua)) os = 'android';
+  else if (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) os = 'ios';
+  else if (/mac/i.test(navigator.platform || ua)) os = 'mac';
+  else if (/linux/i.test(navigator.platform || ua)) os = 'linux';
+  var card = document.querySelector('.dl .card[data-os="' + os + '"]');
+  if (card) {
+    card.classList.add('rec');
+    card.querySelector('b').insertAdjacentHTML('beforeend', '<span class="tag">für dein Gerät</span>');
+    card.querySelector('.btn').classList.add('primary');
+    card.parentNode.insertBefore(card, card.parentNode.firstChild);
+  }
+  var help = document.querySelector('details[data-os="' + os + '"]');
+  if (help) { help.parentNode.insertBefore(help, help.parentNode.querySelector('details')); }
+  // Darstellung (gleiche Einstellung wie in der App)
+  var key = 'fh.theme', order = ['', 'light', 'dark'];
+  function get(){ try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+  function apply(v){ if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; }
+  apply(get());
+  document.getElementById('themeBtn').onclick = function(){
+    var next = order[(order.indexOf(get()) + 1) % 3];
+    try { if (next) localStorage.setItem(key, next); else localStorage.removeItem(key); } catch (e) {}
+    apply(next);
+  };
+})();
+</script>
+</body>
+</html>

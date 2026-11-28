@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Formularhelfer</string>
+    <string name="title_activity_main">Formularhelfer</string>
+    <string name="package_name">io.github.derschranner1.formularhelfer</string>
+    <string name="custom_url_scheme">io.github.derschranner1.formularhelfer</string>
+</resources>

@@ -1,40 +1,14 @@
-// Service Worker: hält die App für den Offline-Betrieb im Cache.
-// Er speichert nur die App-Dateien selbst, niemals Nutzerdaten, und lädt nichts von fremden Servern.
-const CACHE = 'formularhelfer-1241d191dc';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/maskable-512.png',
-  './icons/apple-touch-icon.png',
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
-});
-
+// Früher lag die App direkt im Hauptordner und hatte hier einen Service Worker mit Offline-Cache.
+// Die App liegt jetzt unter app/. Dieser Service Worker löscht den alten Cache, meldet sich ab
+// und lädt offene Fenster neu, damit die neue Startseite bzw. App erscheint.
+// Deine eingegebenen Daten sind davon nicht betroffen (sie liegen im Browser-Speicher, nicht im Cache).
+self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('formularhelfer-') && k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('message', (event) => {
-  if (event.data === 'skipWaiting') self.skipWaiting();
-});
-
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  if (req.mode === 'navigate') {
-    // App-Seite immer aus dem Cache (sofort, offline); Updates kommen über einen neuen Service Worker.
-    event.respondWith(caches.match('./index.html').then((r) => r || fetch(req)));
-    return;
-  }
-  event.respondWith(caches.match(req, { ignoreSearch: true }).then((r) => r || fetch(req)));
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('formularhelfer-')).map((k) => caches.delete(k)));
+    await self.registration.unregister();
+    const clients = await self.clients.matchAll({ type: 'window' });
+    for (const c of clients) c.navigate(c.url);
+  })());
 });

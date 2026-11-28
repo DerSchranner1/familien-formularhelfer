@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.derschranner1.formularhelfer",
+  "appName": "Formularhelfer",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native"
+    }
+  }
+}

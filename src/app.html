@@ -379,7 +379,7 @@ nav button .short{display:none}
       </ul>
       <div class="note"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg> <b>Deine Daten gehören dir.</b> Alles bleibt auf diesem Gerät. Es gibt kein Konto und keinen Server, und die App schickt nichts ins Internet.</div>
       <div class="note warn"><b>Wichtig:</b> Weil nichts in einer Cloud liegt, mach ab und zu eine Sicherung (Tab „Sichern“). Die App erinnert dich daran.</div>
-      <p class="hint">Am Handy: Über „Zum Startbildschirm hinzufügen“ wird daraus eine App, die auch ohne Internet läuft.</p>
+      <p class="hint web-only">Am Handy: Über „Zum Startbildschirm hinzufügen“ wird daraus eine App, die auch ohne Internet läuft.</p>
     </div>
     <div class="dlg-actions"><button class="btn" id="wSkip">Erstmal nur umsehen</button><button class="btn primary" id="wNext">Los geht's</button></div>
   </div>
@@ -404,7 +404,7 @@ nav button .short{display:none}
   <div class="dlg-body">
     <h2 id="pTitle">So schützt die App deine Daten</h2>
     <ul class="feat">
-      <li><b>Nur auf deinem Gerät:</b> Was du eingibst, wird nur in diesem Browser gespeichert. Es gibt kein Konto, keinen Server und kein Tracking.</li>
+      <li><b>Nur auf deinem Gerät:</b> Was du eingibst, wird nur auf diesem Gerät gespeichert. Es gibt kein Konto, keinen Server und kein Tracking.</li>
       <li><b>Nichts geht ins Internet:</b> Die App ist so gebaut, dass sie gar keine Daten verschicken kann. Auch PDFs werden direkt auf dem Gerät ausgefüllt.</li>
       <li><b>Sicherung mit Passwort:</b> Sicherungsdateien kannst du verschlüsseln. Ohne das Passwort kann sie niemand lesen.</li>
       <li><b>Gut zu wissen:</b> Wer dein entsperrtes Gerät benutzt, kann die Daten sehen. Auf gemeinsam genutzten Geräten unter „Sichern“ das Speichern ausschalten.</li>
@@ -580,8 +580,31 @@ async function copy(text){
   catch(e){ const ta=h('textarea',{style:'position:fixed;opacity:0'}); ta.value=text; document.body.append(ta); ta.select(); try{document.execCommand('copy');}catch(_){} ta.remove(); }
   toast('Kopiert');
 }
+/* Plattform: Website, Android-App (Capacitor) oder Desktop-App (Electron) */
+const PLATFORM = (window.Capacitor && typeof window.Capacitor.isNativePlatform==='function' && window.Capacitor.isNativePlatform()) ? 'android'
+  : /Electron\//.test(navigator.userAgent) ? 'desktop' : 'web';
+const IS_ANDROID = PLATFORM==='android';
+const CAN_SHARE_TEXT = IS_ANDROID || !!navigator.share;
+function blobToBase64(blob){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]||''); r.onerror=()=>rej(r.error); r.readAsDataURL(blob); }); }
+/** Android-App: Datei in den App-Zwischenspeicher schreiben und über das Teilen-Menü speichern lassen. */
+async function nativeSave(name, blob){
+  const {Filesystem, Share} = window.Capacitor.Plugins;
+  const safe = name.replace(/[^\w.\-äöüÄÖÜß]+/g,'_');
+  const r = await Filesystem.writeFile({path:safe, data:await blobToBase64(blob), directory:'CACHE'});
+  try{ await Share.share({title:safe, dialogTitle:'Datei speichern oder teilen', files:[r.uri]}); }
+  catch(e){ if(!/cancel/i.test(String((e&&e.message)||e))) throw e; }
+}
+async function shareText(title, text){
+  if(IS_ANDROID){ try{ await window.Capacitor.Plugins.Share.share({title, text, dialogTitle:title}); }catch(e){} return; }
+  if(navigator.share) navigator.share({title, text}).catch(()=>{});
+}
 function download(name, data, type){
   const blob = data instanceof Blob ? data : new Blob([data],{type:type||'application/octet-stream'});
+  if(IS_ANDROID){
+    toast('Wähle aus, wo die Datei gespeichert werden soll');
+    nativeSave(name, blob).catch(e=>toast('Speichern nicht möglich: '+((e&&e.message)||e)));
+    return;
+  }
   const a = h('a',{href:URL.createObjectURL(blob), download:name}); document.body.append(a); a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500);
 }
@@ -1097,9 +1120,10 @@ function renderProcs(){
       const fname = pr.id+'_'+toIso(today())+'.txt';
       body.append(h('div',{style:'margin-top:12px;font-weight:600;font-size:14px'}, pr.letter==='datenblatt'?'Vorschau':'Fertiger Brief (du kannst ihn hier noch anpassen)'), ta,
         h('div',{class:'row',style:'margin-top:8px'},
-          h('button',{class:'btn primary',onclick:()=>printText(ta.value)},'Drucken / als PDF speichern'),
+          h('button',{class:'btn primary',onclick:()=>saveTextAsPdf(ta.value, pr.id+'_'+toIso(today())+'.pdf', title, pr.letter==='datenblatt')},'Als PDF speichern'),
+          IS_ANDROID ? null : h('button',{class:'btn',onclick:()=>printText(ta.value)},'Drucken'),
           h('button',{class:'btn',onclick:()=>copy(ta.value)},'Text kopieren'),
-          navigator.share ? h('button',{class:'btn',onclick:()=>navigator.share({title, text:ta.value}).catch(()=>{})},'Teilen …') : null,
+          CAN_SHARE_TEXT ? h('button',{class:'btn',onclick:()=>shareText(title, ta.value)},'Teilen …') : null,
           h('button',{class:'btn',onclick:()=>download(fname, ta.value,'text/plain;charset=utf-8')},'Als .txt speichern'),
           h('button',{class:'btn',onclick:()=>{ta.value=LETTERS[pr.letter](); toast('Neu erstellt');}},'Neu aus Daten erzeugen')));
       if(/\[[^\]]+\]/.test(ta.value)) body.append(h('p',{class:'hint'},'Platzhalter in [eckigen Klammern] fehlen noch in deinen Daten oder müssen von Hand ergänzt werden.'));
@@ -1110,6 +1134,33 @@ function renderProcs(){
 }
 
 function printText(t){ $('#printArea').textContent=t; window.print(); }
+async function textToPdf(text, title, mono){
+  const {PDFDocument, StandardFonts, rgb} = PDFLib;
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(mono ? StandardFonts.Courier : StandardFonts.Helvetica);
+  const size = mono ? 9.5 : 11, lh = size*1.45, W=595.28, H=841.89, mx=64, top=64, bottom=60, maxW=W-2*mx;
+  const MAP = {'✓':'ok','✔':'ok','★':'*','☐':'[ ]','☑':'[x]','□':'','↑':'','→':'->','≈':'~','◆':'-','⚠':'!','📍':''};
+  const ok = ch => { try{ font.widthOfTextAtSize(ch,size); return true; }catch(e){ return false; } };
+  const clean = str => [...str.replace(/\t/g,'    ')].map(ch => ok(ch) ? ch : (MAP[ch] ?? '?')).join('');
+  const lines = [];
+  for(const raw of String(text).replace(/\r/g,'').split('\n')){
+    const para = clean(raw); if(!para.trim()){ lines.push(''); continue; }
+    const indent = para.match(/^\s*/)[0]; let cur = '';
+    for(const part of para.split(/(\s+)/)){
+      if(font.widthOfTextAtSize(cur+part,size) > maxW && cur.trim()){ lines.push(cur.replace(/\s+$/,'')); cur = indent + part.replace(/^\s+/,''); }
+      else cur += part;
+    }
+    lines.push(cur);
+  }
+  let page = doc.addPage([W,H]), y = H-top;
+  for(const l of lines){ if(y < bottom){ page = doc.addPage([W,H]); y = H-top; } if(l) page.drawText(l,{x:mx, y, size, font, color:rgb(0,0,0)}); y -= lh; }
+  doc.setTitle(title||'Familien-Formularhelfer'); doc.setCreator('Familien-Formularhelfer');
+  return new Blob([await doc.save()],{type:'application/pdf'});
+}
+async function saveTextAsPdf(text, name, title, mono){
+  try{ download(name, await textToPdf(text, title, mono)); if(!IS_ANDROID) toast('PDF gespeichert'); }
+  catch(e){ toast('PDF konnte nicht erstellt werden: '+e.message); }
+}
 
 /* =========================================================
    Checkliste: alle Formulare & Anträge zum Abhaken
@@ -1133,7 +1184,8 @@ function renderChecklist(){
       h('div',{}, h('b',{style:'font-size:18px'}, sent+' von '+forms.length), ' eingereicht', ok?h('span',{class:'hint'},' · '+ok+' bewilligt/bestätigt'):null),
       h('div',{class:'row'},
         h('label',{class:'cb',style:'padding:0'}, h('input',{type:'checkbox',checked:onlyOpen,onchange:e=>{onlyOpen=e.target.checked; store('fh.onlyOpen',onlyOpen?'1':'0'); renderChecklist();}}),'nur offene'),
-        h('button',{class:'btn small',onclick:()=>printText(checklistText(forms))},'Drucken'))),
+        IS_ANDROID ? h('button',{class:'btn small',onclick:()=>saveTextAsPdf(checklistText(forms),'checkliste_'+toIso(today())+'.pdf','Checkliste',true)},'Als PDF')
+                   : h('button',{class:'btn small',onclick:()=>printText(checklistText(forms))},'Drucken'))),
     h('div',{class:'progress',role:'progressbar','aria-valuenow':pct,'aria-valuemin':0,'aria-valuemax':100,'aria-label':'Fortschritt'}, h('i',{style:'width:'+pct+'%'})),
     status.length ? h('p',{class:'hint',style:'margin:8px 0 0'}, 'Angepasst für: '+status.join(' · ')) : null
   ));
@@ -1527,9 +1579,9 @@ function renderPdfMapping(){
     S.hasXfa?h('div',{class:'note warn'},'Dieses PDF enthält zusätzlich ein XFA-Formular. Beim Speichern wird der XFA-Teil entfernt, damit die eingetragenen Werte in allen PDF-Programmen sichtbar sind.'):null,
     h('p',{class:'hint'},'Prüfe die Zuordnung, ändere sie bei Bedarf und setze Kreuzchen von Hand. Deine Zuordnung wird für dieses Formular gemerkt (ohne deine Werte).'),
     h('div',{class:'row',style:'margin:10px 0'},
-      h('button',{class:'btn primary',onclick:fillAndDownload},'Ausfüllen & PDF herunterladen'),
+      h('button',{class:'btn primary',onclick:fillAndDownload}, IS_ANDROID ? 'Ausfüllen & PDF speichern' : 'Ausfüllen & PDF herunterladen'),
       canShareFiles() ? h('button',{class:'btn',onclick:fillAndShare},'Ausfüllen & teilen …') : null,
-      h('button',{class:'btn',onclick:fillAndPreview},'Vorschau öffnen'),
+      IS_ANDROID ? null : h('button',{class:'btn',onclick:fillAndPreview},'Vorschau öffnen'),
       h('button',{class:'btn',onclick:kiSuggest},'Lokale KI fragen'),
       h('label',{class:'cb',style:'padding:0'}, h('input',{type:'checkbox',id:'flatten'}), 'Felder fixieren (nicht mehr änderbar)')),
     h('div',{style:'overflow-x:auto'}, h('table',{class:'map'}, h('thead',{},h('tr',{},h('th',{},'Feld im PDF'),h('th',{},'Deine Daten'),h('th',{},'Wird eingetragen'),h('th',{},''))), tb))
@@ -1746,7 +1798,7 @@ function renderBanner(){
   if((filledCount()>=5) && unsavedSinceBackup() && old && Date.now()>snooze){
     root.append(h('div',{class:'banner info',role:'status'}, h('div',{class:'txt'},
       h('b',{}, lastBackup()?'Zeit für eine neue Sicherung. ':'Tipp: Sichere deine Daten. '),
-      'Sie liegen nur in diesem Browser. Wird der Browser-Speicher gelöscht oder geht das Handy verloren, sind sie weg. Eine Sicherungsdatei dauert 10 Sekunden.'),
+      (PLATFORM==='web' ? 'Sie liegen nur in diesem Browser. Wird der Browser-Speicher gelöscht oder geht das Handy verloren, sind sie weg.' : (IS_ANDROID ? 'Sie liegen nur in dieser App. Wird die App gelöscht oder geht das Handy verloren, sind sie weg.' : 'Sie liegen nur auf diesem Computer. Geht er kaputt oder verloren, sind sie weg.'))+' Eine Sicherungsdatei dauert 10 Sekunden.'),
       h('div',{class:'row'}, btnSave, h('button',{class:'btn small',onclick:()=>{ store('fh.snooze', String(Date.now()+864e5)); renderBanner(); }},'Später'))));
   }
 }
@@ -1821,6 +1873,7 @@ function gotoEt(){
 }
 
 function initUx(){
+  if(PLATFORM!=='web') for(const el of $$('.web-only')) el.hidden = true;
   applyTheme(load('fh.theme')||'');
   $('#btnTheme').onclick=cycleTheme;
   $('#btnHelp').onclick=()=>openWelcome(1);
@@ -1882,7 +1935,7 @@ function initPwa(){
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   const state = $('#installState');
-  if(!web){ $('#installCard').hidden = true; return; }       // als lokale Datei geöffnet: nichts zu installieren
+  if(!web || PLATFORM!=='web'){ $('#installCard').hidden = true; return; }   // lokale Datei, Android- oder Desktop-App: nichts zu installieren
   $('#btnSaveApp').hidden = false;
   if(standalone){ $('#installAndroid').hidden=true; $('#installIos').hidden=true; state.textContent='✓ Läuft als installierte App.'; }
   else if(ios){ $('#installAndroid').hidden=true; }
@@ -1894,7 +1947,9 @@ function initPwa(){
   if(persist && navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
   if(!('serviceWorker' in navigator)) return;
   let reloading=false;
-  navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(reloading) return; reloading=true; location.reload(); });
+  // Nur nach einem Update neu laden (beim allerersten Start übernimmt der Service Worker ohne Neuladen)
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(reloading || !hadController) return; reloading=true; location.reload(); });
   navigator.serviceWorker.register('sw.js').then(reg=>{
     const offer = w=>{ $('#updbar').classList.add('show'); $('#btnUpdate').onclick=()=>w.postMessage('skipWaiting'); };
     if(reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
