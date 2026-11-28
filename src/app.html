@@ -133,6 +133,14 @@ ul.docs{margin:6px 0 0;padding-left:18px;font-size:14px}
 .ck-docs label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}
 .ck-docs input{margin-top:3px;flex:none;accent-color:var(--accent)}
 .tag.ok{background:var(--ok-soft);color:var(--ok)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;font-weight:550;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+details.tip{margin-bottom:8px}
+details.tip>summary{font-weight:600;align-items:flex-start}
+details.tip>summary .tag{flex:none}
+details.tip.done .tt{text-decoration:line-through;color:var(--muted)}
+details.tip>.body{font-size:15px;line-height:1.55}
 .tag.sent{background:var(--accent-soft);color:var(--accent)}
 nav button svg{display:none}
 nav button .short{display:none}
@@ -151,7 +159,8 @@ nav button .short{display:none}
   .badge{font-size:11px}
   main{padding:16px 0 calc(84px + env(safe-area-inset-bottom))}
   nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);justify-content:space-around;padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:0}
-  nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-bottom:0;font-size:11px;border-radius:10px;min-width:0}
+  nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-bottom:0;font-size:10.5px;border-radius:10px;min-width:0;letter-spacing:-.01em}
+  .chip{padding:7px 12px}
   nav button svg{display:block;width:22px;height:22px}
   nav button .long{display:none}
   .mob-hide{display:none}
@@ -201,8 +210,9 @@ nav button .short{display:none}
       <button role="tab" data-tab="profil" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span><span class="long">1 · Meine </span>Daten</span></button>
       <button role="tab" data-tab="fristen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><span class="long">2 · </span>Fristen</span></button>
       <button role="tab" data-tab="liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l1.5 1.5 3-3M4 12.5l1.5 1.5 3-3M4 18.5l1.5 1.5 3-3M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5"/></svg><span><span class="long">3 · Checkliste</span><span class="short">Liste</span></span></button>
-      <button role="tab" data-tab="antraege"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span><span class="long">4 · </span>Anträge<span class="long"> &amp; Briefe</span></span></button>
-      <button role="tab" data-tab="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 14l2 2 4-4.5"/></svg><span><span class="long">5 · </span>PDF<span class="long"> ausfüllen</span></span></button>
+      <button role="tab" data-tab="tipps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span><span class="long">4 · </span>Tipps</span></button>
+      <button role="tab" data-tab="antraege"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span><span class="long">5 · </span>Anträge<span class="long"> &amp; Briefe</span></span></button>
+      <button role="tab" data-tab="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 14l2 2 4-4.5"/></svg><span><span class="long">6 · </span>PDF<span class="long"> ausfüllen</span></span></button>
       <button role="tab" data-tab="daten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg><span><span class="long">Import / Export</span><span class="short">Sichern</span></span></button>
     </nav>
   </div>
@@ -229,6 +239,13 @@ nav button .short{display:none}
     <h2>Checkliste: alle Formulare</h2>
     <p class="lead">Alle Anträge und Formulare, die für euch anfallen, in der richtigen Reihenfolge. Abhaken, wenn eingereicht, und nochmal, wenn der Bescheid da ist. Die Unterlagen pro Antrag kannst du einzeln abhaken.</p>
     <div id="checklist"></div>
+  </section>
+
+  <!-- TIPPS -->
+  <section class="tab" id="tab-tipps">
+    <h2>Tipps für Schwangere und Eltern</h2>
+    <p class="lead">Steuern, Geld, Job, Gesundheit und Organisation: Was viele zu spät erfahren. Passend zu euren Angaben unter „Daten“, z. B. mit eurer persönlichen Frist für den Steuerklassenwechsel.</p>
+    <div id="tips"></div>
   </section>
 
   <!-- ANTRÄGE -->
@@ -657,6 +674,10 @@ function buildTasks(){
   }
   if(mE==='bg') add('mehrbedarf', D(et,-189), 'Mehrbedarf & Erstausstattung beim Jobcenter beantragen', 'Ab der 13. Schwangerschaftswoche gibt es einen Mehrbedarf zum Bürgergeld, dazu einmalige Leistungen für Schwangerschaftskleidung und Babyerstausstattung.', {proc:'mehrbedarf', form:true, where:'Jobcenter'});
   add('stiftung', D(et,-84), 'Bundesstiftung Mutter und Kind (bei geringem Einkommen)', 'Muss vor der Geburt über eine Schwangerschaftsberatungsstelle beantragt werden. Zuschüsse z. B. für die Erstausstattung.', {hint:'nur vor der Geburt', form:true, where:'Schwangerschaftsberatungsstelle (z. B. Caritas, Diakonie, pro familia)'});
+  if(verh && hatAngestellt()){
+    const f = steuerklassenFrist('mutter');
+    if(f && !f.zuSpaet) add('steuerklasse', f.antragBis, 'Steuerklasse prüfen und ggf. wechseln', 'Optional, aber oft viel Geld wert (Details im Tab „Tipps“). Damit es für das Elterngeld der Mutter zählt, muss die neue Steuerklasse ab '+monthName(f.wirksam)+' gelten.', {hint:'optional, Antrag bis', form:true, where:'Finanzamt (ELSTER: Steuerklassenwechsel bei Ehegatten)'});
+  }
   if(!verh && hasPartner()) add('vaterschaft', D(et,-56), 'Vaterschaftsanerkennung & Sorgeerklärung', 'Bei unverheirateten Eltern. Kostenlos beim Jugendamt, schon vor der Geburt möglich. Dann steht der zweite Elternteil direkt in der Geburtsurkunde.', {proc:'vaterschaft', form:true, where:'Jugendamt (Termin, beide persönlich)'});
   add('klinik', D(et,-56), 'In der Geburtsklinik anmelden', 'Meist ca. 4–8 Wochen vor dem ET. Mutterpass und Versichertenkarte mitnehmen.', {form:true, where:P.kind.klinik||'Geburtsklinik / Geburtshaus'});
   if(mg.type==='kk'||mg.type==='bas') add('mg', D(et,-49), 'Mutterschaftsgeld beantragen', 'Frühestens 7 Wochen vor dem ET, mit der ärztlichen Bescheinigung über den voraussichtlichen Entbindungstag (kommt bei vielen Kassen inzwischen elektronisch vom Arzt).'+(mg.type==='bas'?' Weil du privat oder familienversichert bist, zahlt das Bundesamt für Soziale Sicherung einmalig bis 210 €; den Rest bis zum Nettolohn zahlt dein Arbeitgeber als Zuschuss.':''), {proc:'mutterschaftsgeld', form:true, where:mg.where});
@@ -1079,6 +1100,182 @@ function checklistText(forms){
 /* =========================================================
    Tab 4: PDF ausfüllen
    ========================================================= */
+/* =========================================================
+   Tipps: Steuern, Geld, Job, Gesundheit, Organisation, Vorsorge
+   ========================================================= */
+function monthName(d){ return d.toLocaleDateString('de-DE',{month:'long', year:'numeric'}); }
+/** Steuerklasse muss in mind. 7 der 12 Monate vor dem Mutterschutz (Mutter) bzw. vor der Geburt (Partner:in) gelten.
+    Ein Wechsel wirkt ab dem Monat nach dem Antrag. */
+function steuerklassenFrist(who){
+  const ref = who==='mutter' ? mutterschutz(P).beginn : birthOrEt();
+  if(!ref) return null;
+  const wirksam = new Date(ref.getFullYear(), ref.getMonth()-7, 1);
+  const antragBis = new Date(ref.getFullYear(), ref.getMonth()-7, 0);
+  return {wirksam, antragBis, zuSpaet: today() > antragBis};
+}
+const verheiratet = () => /verheiratet|Lebenspartner/.test(P.haushalt.familienstand);
+const hatAngestellt = () => ['ang','beamt'].includes(erw('mutter')) || ['ang','beamt'].includes(erw('partner'));
+const gkv = who => (who!=='partner' || hasPartner()) && /gesetzlich/.test(P[who].kvArt||'');
+
+const TIP_CATS = [['steuer','Steuern'],['geld','Geld & Leistungen'],['arbeit','Job & Rechte'],['gesund','Gesundheit & Geburt'],['orga','Organisation'],['vorsorge','Absicherung']];
+const TIPS = [
+  // ---------- Steuern
+  {id:'steuerklasse', cat:'steuer', important:true, action:true, when:()=>verheiratet() && hatAngestellt(),
+   title:'Steuerklasse vor dem Elterngeld prüfen',
+   text:()=>{
+     const f = steuerklassenFrist('mutter');
+     let s = 'Das Elterngeld richtet sich nach dem Netto. Bekommt die Person mit dem kleineren Einkommen Elterngeld, kann Steuerklasse III für sie (und V für den anderen Elternteil) das Elterngeld deutlich erhöhen. Die neue Klasse zählt aber nur, wenn sie in mindestens 7 der 12 Monate vor dem Mutterschutz galt (beim zweiten Elternteil: vor der Geburt). Ein Wechsel gilt ab dem Monat nach dem Antrag, beantragt wird er beim Finanzamt, am einfachsten über ELSTER.';
+     if(f) s += f.zuSpaet
+       ? ' Für die Mutter ist es nach deinem Entbindungstermin vermutlich zu spät (der Wechsel hätte ab '+monthName(f.wirksam)+' gelten müssen). Beim zweiten Elternteil kann es noch klappen.'
+       : ' Für die Mutter: Die neue Klasse muss spätestens ab '+monthName(f.wirksam)+' gelten, also den Antrag bis '+fmtDate(f.antragBis)+' stellen.';
+     return s+' Vorher durchrechnen: Durch die Klasse V kann beim anderen Elternteil eine Steuernachzahlung kommen. Meist überwiegt das höhere Elterngeld, aber nicht immer. Auch der Arbeitgeberzuschuss zum Mutterschaftsgeld kann steigen.';
+   }},
+  {id:'progression', cat:'steuer', important:true,
+   title:'Steuererklärung wird Pflicht, Rücklage bilden',
+   text:'Elterngeld, Mutterschaftsgeld und der Arbeitgeberzuschuss sind steuerfrei, erhöhen aber den Steuersatz auf euer übriges Einkommen (Progressionsvorbehalt). Ab mehr als 410 € solcher Leistungen im Jahr müsst ihr eine Steuererklärung abgeben, meist bis 31. Juli des Folgejahres. Rechnet mit einer Nachzahlung und legt einen Teil des Elterngelds zur Seite, besonders bei Steuerklasse III/V.'},
+  {id:'betreuungskosten', cat:'steuer',
+   title:'Kita- und Tagesmutterkosten absetzen',
+   text:'Kinderbetreuungskosten bis zum 14. Geburtstag sind zu 80 % absetzbar, höchstens 4.800 € pro Kind und Jahr (Kita, Tagesmutter, Babysitter mit Rechnung). Wichtig: per Überweisung zahlen, keine Barzahlung. Essensgeld zählt nicht.'},
+  {id:'haushaltshilfe', cat:'steuer',
+   title:'Haushaltshilfe nach der Geburt: 20 % zurück',
+   text:'Putzhilfe, Haushaltshilfe oder Fensterreinigung über Rechnung und Überweisung: 20 % der Arbeitskosten werden direkt von der Steuer abgezogen, bis 4.000 € pro Jahr (haushaltsnahe Dienstleistungen, § 35a EStG). Für Minijobber im Haushalt gibt es eigene Regeln über die Minijob-Zentrale (Haushaltsscheck).'},
+  {id:'alleinerziehend', cat:'steuer', important:true, action:true, when:()=>!!P.haushalt.alleinerziehend,
+   title:'Steuerklasse II für Alleinerziehende beantragen',
+   text:'Alleinerziehende bekommen einen Entlastungsbetrag von 4.260 € im Jahr (plus 240 € für jedes weitere Kind). Über die Steuerklasse II wirkt er sofort im Monatsnetto: beim Finanzamt beantragen, sobald das Kind gemeldet ist. Voraussetzung: Es lebt kein anderer Erwachsener mit im Haushalt (Ausnahmen z. B. volljährige Kinder mit Kindergeld).'},
+  {id:'kinderfreibetrag', cat:'steuer',
+   title:'Kindergeld oder Kinderfreibetrag? Passiert automatisch',
+   text:'Das Finanzamt prüft bei der Steuererklärung von selbst, ob der Kinderfreibetrag günstiger ist als das Kindergeld (2026: 259 € pro Kind und Monat). Prüf trotzdem auf der Gehaltsabrechnung, ob der Kinderfreibetrag-Zähler eingetragen ist. Er senkt Solidaritätszuschlag und Kirchensteuer.'},
+  {id:'selbst-gewinn', cat:'steuer', important:true, when:()=>anyErw('selbst'),
+   title:'Selbstständig: Gewinn im Jahr vor der Geburt im Blick behalten',
+   text:'Das Elterngeld bemisst sich bei Selbstständigen meist nach dem Gewinn im Kalenderjahr vor der Geburt. Größere Investitionen oder Ausgaben, die den Gewinn in diesem Jahr drücken, senken auch das Elterngeld. Mit der Steuerberatung abwägen, was sich lohnt. Und die Steuer-Vorauszahlungen anpassen (siehe Checkliste).'},
+  {id:'krankheitskosten', cat:'steuer',
+   title:'Belege für selbst bezahlte Gesundheitskosten sammeln',
+   text:'Zuzahlungen, Medikamente, Fahrten zur Behandlung oder selbst bezahlte Leistungen können außergewöhnliche Belastungen sein. Sie wirken nur oberhalb einer zumutbaren Belastung, die vom Einkommen abhängt, aber im Geburtsjahr kommt oft einiges zusammen. Alle Quittungen in einem Ordner sammeln.'},
+
+  // ---------- Geld & Leistungen
+  {id:'elterngeld-plan', cat:'geld', important:true,
+   title:'Elterngeld clever aufteilen',
+   text:'Basiselterngeld gibt es 12 Monate, plus 2 Partnermonate, wenn beide mindestens 2 Monate nehmen. ElterngeldPlus ist halb so hoch, läuft aber doppelt so lang, gut bei Teilzeit. Der Partnerschaftsbonus bringt 2–4 extra ElterngeldPlus-Monate, wenn beide gleichzeitig 24–32 Stunden pro Woche arbeiten. Gleichzeitig Basiselterngeld beziehen geht im ersten Lebensjahr nur für einen Monat (Ausnahmen z. B. bei Mehrlingen und Frühgeburten). Durchrechnen mit dem offiziellen Elterngeldrechner auf familienportal.de.'},
+  {id:'mutterschaftsgeld-hoehe', cat:'geld', when:()=>erw('mutter')==='ang',
+   title:'So hoch ist das Mutterschaftsgeld',
+   text:'Gesetzlich Versicherte bekommen von der Krankenkasse bis 13 € pro Kalendertag, den Rest bis zum bisherigen Nettolohn zahlt der Arbeitgeber als Zuschuss. Im Mutterschutz habt ihr also praktisch das volle Netto. Das Mutterschaftsgeld wird später auf das Elterngeld angerechnet.'},
+  {id:'pflege-nachweis', cat:'geld', action:true, when:()=>gkv('mutter') || gkv('partner'),
+   title:'Pflegeversicherung: Elternschaft nachweisen',
+   text:'Kinderlose zahlen einen Zuschlag zur Pflegeversicherung, Eltern ab dem 2. Kind unter 25 bekommen Abschläge. Dafür muss die Elternschaft bekannt sein: Frag deinen Arbeitgeber, ob er die Kinderzahl schon automatisch digital abruft, sonst reichst du die Geburtsurkunde ein. Selbstständige melden sich bei ihrer Pflegekasse. Gilt für beide Elternteile.'},
+  {id:'geschwisterbonus', cat:'geld', when:()=>!!String(P.haushalt.weitereKinder||'').trim(),
+   title:'Geschwisterbonus beim Elterngeld',
+   text:'Lebt ein weiteres Kind unter 3 Jahren (oder zwei unter 6) im Haushalt, gibt es 10 % mehr Elterngeld, mindestens 75 € im Monat. Beim Antrag angeben!'},
+  {id:'mehrlinge', cat:'geld', when:()=>!!P.kind.mehrlinge,
+   title:'Mehrlinge: Zuschläge mitnehmen',
+   text:'Für jedes weitere Mehrlingskind gibt es 300 € Mehrlingszuschlag pro Monat Elterngeld. Der Mutterschutz nach der Geburt verlängert sich auf 12 Wochen.'},
+  {id:'kinderzuschlag', cat:'geld', when:()=>['bg','alg','none'].includes(erw('mutter')) || !!P.haushalt.alleinerziehend,
+   title:'Kinderzuschlag und Wohngeld prüfen',
+   text:'Bei kleinem oder mittlerem Einkommen gibt es zusätzlich zum Kindergeld oft Kinderzuschlag (Familienkasse, „KiZ-Lotse“ zum Prüfen) und Wohngeld, das mit jedem Kind steigt. Wer Kinderzuschlag oder Wohngeld bekommt, hat zusätzlich Anspruch auf Bildung und Teilhabe und ist von den Kita-Gebühren befreit.'},
+  {id:'riester', cat:'geld',
+   title:'Riester-Vertrag? 300 € Kinderzulage',
+   text:'Wer einen Riester-Vertrag hat, bekommt für Kinder 300 € Zulage pro Jahr. Die Zulage geht an die Mutter, wenn nichts anderes festgelegt ist. Beim Anbieter das Kind nachmelden, sonst verfällt sie.'},
+
+  // ---------- Job & Rechte
+  {id:'kuendigungsschutz', cat:'arbeit', important:true, when:()=>erw('mutter')==='ang',
+   title:'Kündigungsschutz kennen',
+   text:'Ab Beginn der Schwangerschaft bis 4 Monate nach der Geburt darf dir praktisch nicht gekündigt werden, in der Elternzeit ebenfalls (ab der Anmeldung, frühestens 8 Wochen vor Beginn). Wurde dir gekündigt, bevor der Arbeitgeber von der Schwangerschaft wusste: innerhalb von 2 Wochen mitteilen und innerhalb von 3 Wochen Kündigungsschutzklage erheben lassen.'},
+  {id:'freistellung', cat:'arbeit', when:()=>['ang','beamt'].includes(erw('mutter')),
+   title:'Arzttermine sind Arbeitszeit',
+   text:'Für Vorsorgeuntersuchungen in der Schwangerschaft musst du freigestellt werden, ohne Lohnabzug und ohne Nacharbeit. Nach der Rückkehr hast du im ersten Lebensjahr Anspruch auf Stillzeiten (mind. 2 × 30 Minuten täglich), ebenfalls bezahlt.'},
+  {id:'beschaeftigungsverbot', cat:'arbeit', when:()=>erw('mutter')==='ang',
+   title:'Beschäftigungsverbot heißt volles Gehalt',
+   text:'Wenn deine Ärztin ein Beschäftigungsverbot ausspricht oder dein Arbeitsplatz nicht sicher gestaltet werden kann, bekommst du deinen vollen Durchschnittsverdienst weiter (Mutterschutzlohn). Der Arbeitgeber bekommt das komplett über die Umlage U2 erstattet. Du musst also kein schlechtes Gewissen haben.'},
+  {id:'urlaub', cat:'arbeit', action:true, when:()=>['ang','beamt'].includes(erw('mutter')) || ['ang','beamt'].includes(erw('partner')),
+   title:'Resturlaub vor der Elternzeit nehmen',
+   text:'Urlaub verfällt durch Mutterschutz und Beschäftigungsverbot nicht. In der Elternzeit darf der Arbeitgeber den Urlaub aber um 1/12 pro vollen Monat kürzen (nicht bei Teilzeit in der Elternzeit). Resturlaub daher am besten direkt vor dem Mutterschutz oder vor der Elternzeit nehmen bzw. schriftlich klären, dass er übertragen wird.'},
+  {id:'teilzeit', cat:'arbeit', when:()=>erw('mutter')==='ang' || erw('partner')==='ang',
+   title:'Teilzeit in der Elternzeit',
+   text:'In der Elternzeit darfst du bis zu 32 Stunden pro Woche arbeiten. Bei mehr als 15 Beschäftigten und mehr als 6 Monaten im Betrieb besteht in der Regel ein Anspruch darauf; schriftlich spätestens 7 Wochen vorher beantragen. Gut kombinierbar mit ElterngeldPlus und Partnerschaftsbonus.'},
+  {id:'beamt-tipps', cat:'arbeit', when:()=>anyErw('beamt'),
+   title:'Beamt:innen: Familienteilzeit, Beihilfe, Zuschüsse',
+   text:'Neben der Elternzeit gibt es familienbedingte Teilzeit und Beurlaubung. In der Elternzeit bleibt der Beihilfeanspruch bestehen, und je nach Dienstherr werden Beiträge zur Kranken- und Pflegeversicherung teilweise erstattet. Das bei der Bezügestelle aktiv erfragen. Elternzeit kann sich auf die Probezeit und spätere Versorgung auswirken.'},
+  {id:'selbst-pause', cat:'arbeit', when:()=>anyErw('selbst'),
+   title:'Selbstständig: Pause planen, Kunden halten',
+   text:'Plane früh, wer dich vertritt, und kündige die Pause bei Stammkunden rechtzeitig an. Während des Elterngelds darfst du bis zu 32 Wochenstunden arbeiten, Einnahmen werden aber angerechnet. Fixkosten (Software-Abos, Büro) für die Pause wo möglich pausieren.'},
+  {id:'fehlgeburt', cat:'arbeit',
+   title:'Mutterschutz auch nach einer Fehlgeburt',
+   text:'Seit Juni 2025 gibt es auch nach einer Fehlgeburt ab der 13. Schwangerschaftswoche Mutterschutz: gestaffelt 2, 6 oder 8 Wochen, je nach Schwangerschaftswoche. Du kannst freiwillig früher wieder arbeiten. Gut zu wissen, auch wenn man hofft, es nie zu brauchen.'},
+
+  // ---------- Gesundheit & Geburt
+  {id:'kurse', cat:'gesund',
+   title:'Kurse, die die Kasse bezahlt',
+   text:'Geburtsvorbereitungskurs und Rückbildungskurs bei einer Hebamme zahlt die Krankenkasse. Rückbildungskurse sind schnell ausgebucht: am besten schon in der Schwangerschaft einen Platz für etwa 6–8 Wochen nach der Geburt reservieren. Hebammenbesuche im Wochenbett sind bis 12 Wochen nach der Geburt bezahlt.'},
+  {id:'kasse-extras', cat:'gesund', when:()=>gkv('mutter'),
+   title:'Zusatzleistungen deiner Krankenkasse abfragen',
+   text:'Viele Kassen zahlen mehr als Pflicht: Zuschuss zur Rufbereitschaft der Hebamme, Geburtsvorbereitung für den Partner, Osteopathie, zusätzliche Ultraschalle, Bonusprogramme. Ein Blick auf die Website der Kasse oder ein Anruf lohnt sich.'},
+  {id:'kinderarzt', cat:'gesund', important:true, action:true,
+   title:'Kinderarztpraxis vor der Geburt suchen',
+   text:'Viele Kinderarztpraxen nehmen kaum neue Patient:innen. Die U3 steht schon in der 4.–5. Lebenswoche an. Am besten im letzten Schwangerschaftsdrittel anrufen und fragen, ob ihr nach der Geburt aufgenommen werdet.'},
+  {id:'impfungen', cat:'gesund',
+   title:'Impfungen mit Ärztin oder Hebamme besprechen',
+   text:'Die STIKO empfiehlt u. a. eine Keuchhusten-Impfung in jeder Schwangerschaft, damit das Baby von Anfang an geschützt ist, sowie die Grippeimpfung. Für das Neugeborene gibt es außerdem einen RSV-Schutz. Am besten den Impfpass zur nächsten Vorsorge mitnehmen.'},
+
+  // ---------- Organisation
+  {id:'kliniktasche', cat:'orga', important:true, action:true,
+   title:'Unterlagen für die Kliniktasche',
+   text:()=> 'Mutterpass, Versichertenkarte, Personalausweis'+(verheiratet()?', Eheurkunde (bzw. Auszug aus dem Eheregister)':', Geburtsurkunde der Mutter'+(hasPartner()?', Vaterschaftsanerkennung und Sorgeerklärung (falls schon gemacht)':''))+'. Dann kann die Klinik die Geburt direkt beim Standesamt anzeigen. Tipp: das Datenblatt aus dem Tab „Anträge“ ausdrucken und dazulegen.'},
+  {id:'ordner', cat:'orga',
+   title:'Ein Ordner für alles',
+   text:'Ein Ordner (oder ein Ordner auf dem Handy) für Mutterpass-Kopie, Bescheide, Anträge und Belege spart später viel Suchen. Die kostenlosen Geburtsbescheinigungen vom Standesamt sind für Elterngeld, Kindergeld und Krankenkasse gedacht. Weitere Geburtsurkunden kosten Geld, also lieber gleich 1–2 mehr bestellen (z. B. für Pass, Kita, Versicherung).'},
+  {id:'name', cat:'orga',
+   title:'Namen des Kindes vorher festlegen',
+   text:'Seit Mai 2025 sind auch Doppelnamen aus den Namen beider Eltern möglich. Habt ihr keinen gemeinsamen Ehenamen, müsst ihr den Geburtsnamen des Kindes gegenüber dem Standesamt bestimmen. Klärt das vor der Geburt, dann geht die Anmeldung schneller.'},
+  {id:'unverheiratet', cat:'orga', important:true, when:()=>hasPartner() && !verheiratet(),
+   title:'Unverheiratet: Sorgerecht und Unterhalt regeln',
+   text:'Ohne Sorgeerklärung hat die Mutter das alleinige Sorgerecht, und ohne Vaterschaftsanerkennung ist der zweite Elternteil rechtlich nicht Elternteil. Beides geht kostenlos und vor der Geburt beim Jugendamt (siehe Checkliste). Die Mutter hat außerdem Anspruch auf Betreuungsunterhalt, wenn sie wegen des Kindes nicht arbeitet.'},
+  {id:'online', cat:'orga',
+   title:'Online beantragen spart Wege',
+   text:'Kindergeld und in vielen Ländern Elterngeld (ElterngeldDigital) gehen online. In Bremen gibt es mit „ELFE“ sogar einen Kombi-Antrag für Geburtsurkunde, Elterngeld und Kindergeld. Die Kopier-Knöpfe im Tab „Anträge“ helfen beim Ausfüllen.'},
+  {id:'reisepass', cat:'orga',
+   title:'Reise geplant? Kinderreisepass rechtzeitig',
+   text:'Auch Babys brauchen für Reisen einen eigenen Ausweis. Der Kinderreisepass wurde abgeschafft; es gibt einen Personalausweis oder Reisepass für Kinder, beides mit biometrischem Foto und ein paar Wochen Bearbeitungszeit. Beim Bürgeramt beantragen.'},
+
+  // ---------- Absicherung
+  {id:'haftpflicht', cat:'vorsorge', action:true,
+   title:'Haftpflicht: Ist das Kind mitversichert?',
+   text:'Eine private Haftpflichtversicherung als Familientarif deckt Kinder automatisch ab. Habt ihr Single-Tarife, auf einen Familientarif umstellen. Achtet auf die Klausel für „deliktunfähige Kinder“ (unter 7 Jahren), sonst zahlt die Versicherung Schäden des Kindes oft nicht.'},
+  {id:'risikoleben', cat:'vorsorge',
+   title:'Risikolebens- und Berufsunfähigkeitsversicherung prüfen',
+   text:'Wenn ein Einkommen wegfällt, muss die Familie trotzdem weiter. Eine Risikolebensversicherung ist günstig und besonders wichtig bei Kredit oder einem Hauptverdiener. Die bestehende Berufsunfähigkeitsversicherung auf ausreichende Höhe prüfen.'},
+  {id:'sorgerechtsverfuegung', cat:'vorsorge',
+   title:'Sorgerechtsverfügung und Testament',
+   text:'Mit einer Sorgerechtsverfügung legt ihr fest, wer sich um euer Kind kümmern soll, falls euch beiden etwas passiert. Sie muss wie ein Testament komplett handschriftlich geschrieben und unterschrieben oder notariell beurkundet sein. Unverheiratete Paare erben ohne Testament nicht voneinander.'},
+];
+
+let tipCat = load('fh.tipCat') || '';
+let tipMine = load('fh.tipMine') !== '0';
+function renderTips(){
+  const root=$('#tips'); root.innerHTML='';
+  const rel = t => !t.when || t.when();
+  const list = TIPS.filter(t => (!tipMine || rel(t)) && (!tipCat || t.cat===tipCat));
+  const chips = h('div',{class:'chips',role:'group','aria-label':'Kategorie'},
+    [['','Alle'],...TIP_CATS].map(([id,name])=>h('button',{class:'chip', 'aria-pressed':String(tipCat===id), onclick:()=>{tipCat=id; store('fh.tipCat',id); renderTips();}}, name)));
+  root.append(h('div',{class:'card'}, chips,
+    h('label',{class:'cb',style:'padding:10px 0 0'}, h('input',{type:'checkbox',checked:tipMine,onchange:e=>{tipMine=e.target.checked; store('fh.tipMine',tipMine?'1':'0'); renderTips();}}), 'Nur Tipps, die zu unseren Daten passen'),
+    h('p',{class:'hint',style:'margin:6px 0 0'}, list.length+' Tipps'+(tipMine?' für euch':'')+'. Mit ★ markierte sind besonders wichtig. Manche Tipps kannst du als erledigt abhaken.')));
+  for(const [cid,cname] of TIP_CATS){
+    const items = list.filter(t=>t.cat===cid).sort((a,b)=>(b.important?1:0)-(a.important?1:0));
+    if(!items.length) continue;
+    const sec = h('section',{class:'ck-phase'}, h('h3',{}, cname));
+    for(const t of items){
+      const done = !!P._status['tip:'+t.id];
+      const det = h('details',{class:'sec tip'+(done?' done':''), open:tipOpen.has(t.id)||null, ontoggle:e=>{ e.target.open?tipOpen.add(t.id):tipOpen.delete(t.id); }},
+        h('summary',{}, h('span',{class:'tt'}, (t.important?'★ ':'')+t.title), t.when && rel(t) ? h('span',{class:'tag sent',style:'margin-left:auto'},'passt zu euch') : null),
+        h('div',{class:'body'}, h('p',{style:'margin:0'}, R(t.text)),
+          t.action ? h('label',{class:'cb',style:'padding:10px 0 0'}, h('input',{type:'checkbox',checked:done,onchange:e=>{ setStatus('tip:'+t.id,e.target.checked); renderTips(); }}), 'erledigt') : null));
+      sec.append(det);
+    }
+    root.append(sec);
+  }
+  root.append(h('p',{class:'hint'},'Allgemeine Informationen, keine Steuer- oder Rechtsberatung. Beträge und Regeln: Stand 2026. Bei größeren Entscheidungen (z. B. Steuerklasse, Selbstständigkeit) lohnt sich eine Beratung, z. B. beim Lohnsteuerhilfeverein oder einer Schwangerschaftsberatungsstelle (kostenlos).'));
+}
+const tipOpen = new Set();
+
 const RULES = [
   // [Regex auf normalisiertem Namen, Ziel ('@' = Person aus Kontext), optional Bedingung]
   [/vorundzuname|vorundnachname|vornameundnachname|vornameundname|vornamenundname|vornamename$/, '@.vollname'],
@@ -1394,11 +1591,11 @@ async function importText(txt, pw){
 function showTab(id){
   $$('nav button').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===id));
   $$('section.tab').forEach(s=>s.classList.toggle('active', s.id==='tab-'+id));
-  if(id==='fristen') renderTimeline(); if(id==='antraege') renderProcs(); if(id==='liste') renderChecklist();
+  if(id==='fristen') renderTimeline(); if(id==='antraege') renderProcs(); if(id==='liste') renderChecklist(); if(id==='tipps') renderTips();
   window.scrollTo({top:0});
 }
-function refreshDerivedViews(){ if($('#tab-fristen').classList.contains('active')) renderTimeline(); if($('#tab-antraege').classList.contains('active')) renderProcs(); if($('#tab-liste').classList.contains('active')) renderChecklist(); }
-function renderAll(){ renderProfile(); renderTimeline(); renderChecklist(); renderProcs(); if(PDFSTATE) renderPdfMapping(); }
+function refreshDerivedViews(){ if($('#tab-fristen').classList.contains('active')) renderTimeline(); if($('#tab-antraege').classList.contains('active')) renderProcs(); if($('#tab-liste').classList.contains('active')) renderChecklist(); if($('#tab-tipps').classList.contains('active')) renderTips(); }
+function renderAll(){ renderProfile(); renderTimeline(); renderChecklist(); renderTips(); renderProcs(); if(PDFSTATE) renderPdfMapping(); }
 
 function init(){
   $$('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
