@@ -1,0 +1,49 @@
+{
+  "format": "familien-formularhelfer",
+  "version": 1,
+  "daten": {
+    "mutter": {
+      "vorname": "Anna",
+      "nachname": "Beispiel",
+      "geburtsname": "Muster",
+      "geburtsdatum": "1993-05-14",
+      "geburtsort": "Nürnberg",
+      "staatsangehoerigkeit": "deutsch",
+      "steuerId": "12345678901",
+      "svNummer": "12140593M512",
+      "telefon": "0170 1234567",
+      "email": "anna@example.org",
+      "krankenkasse": "Beispiel-BKK",
+      "kvArt": "gesetzlich pflichtversichert",
+      "kvNummer": "A123456789",
+      "erwerb": "angestellt",
+      "arbeitgeber": "Musterfirma GmbH",
+      "arbeitgeberAnschrift": "Industriestraße 5\n90402 Nürnberg",
+      "personalnummer": "4711",
+      "wochenstunden": "38",
+      "nettoMonat": "2400"
+    },
+    "partner": {
+      "vorhanden": true,
+      "rolle": "Vater",
+      "vorname": "Ben",
+      "nachname": "Beispiel",
+      "geburtsdatum": "1991-09-02",
+      "geburtsort": "Fürth",
+      "staatsangehoerigkeit": "deutsch",
+      "steuerId": "98765432109",
+      "telefon": "0171 7654321",
+      "krankenkasse": "Beispiel-AOK",
+      "kvArt": "gesetzlich pflichtversichert",
+      "kvNummer": "B987654321",
+      "erwerb": "angestellt",
+      "arbeitgeber": "Werkstatt Schmidt KG",
+      "arbeitgeberAnschrift": "Hauptstraße 12\n90762 Fürth"
+    },
+    "adresse": { "strasse": "Lindenweg", "hausnummer": "3a", "plz": "90402", "ort": "Nürnberg" },
+    "haushalt": { "familienstand": "verheiratet", "heiratsdatum": "2022-07-09", "heiratsort": "Nürnberg" },
+    "bank": { "kontoinhaber": "Anna Beispiel", "iban": "DE89370400440532013000", "bic": "COBADEFFXXX", "bank": "Commerzbank" },
+    "kind": { "et": "2027-03-20", "nachname": "Beispiel", "versichertBei": "Mutter" },
+    "plan": { "ezPartnerVon": "2027-03-20", "ezPartnerBis": "2027-05-19", "egMutter": "Lebensmonat 1–12 Basiselterngeld", "egPartner": "Lebensmonat 13–14 Basiselterngeld" }
+  }
+}

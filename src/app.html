@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Familien-Formularhelfer</title>
+<meta name="description" content="Einmal Daten eingeben, alle Anträge rund um Schwangerschaft und Geburt ausfüllen. Läuft offline, Daten bleiben auf dem Gerät.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:*; frame-src blob:; base-uri 'none'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#3f7d6e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191714" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Formularhelfer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#faf7f2; --surface:#ffffff; --surface2:#f3eee6; --text:#2b2722; --muted:#6f675d;
+  --line:#e4ddd2; --accent:#3f7d6e; --accent-ink:#ffffff; --accent-soft:#e3f0ec;
+  --warn:#a5561c; --warn-soft:#fbeadc; --ok:#2f7a3f; --ok-soft:#e2f2e5; --danger:#a83232;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#191714; --surface:#23201c; --surface2:#2c2823; --text:#ece6dc; --muted:#a99f92;
+    --line:#3a352e; --accent:#6fb7a4; --accent-ink:#10201c; --accent-soft:#1f332e;
+    --warn:#e0995e; --warn-soft:#3a2a1d; --ok:#79c58a; --ok-soft:#1e3123; --danger:#e07b7b;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#191714; --surface:#23201c; --surface2:#2c2823; --text:#ece6dc; --muted:#a99f92;
+  --line:#3a352e; --accent:#6fb7a4; --accent-ink:#10201c; --accent-soft:#1f332e;
+  --warn:#e0995e; --warn-soft:#3a2a1d; --ok:#79c58a; --ok-soft:#1e3123; --danger:#e07b7b;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:12px;padding:12px 0 6px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.01em}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font-weight:600;white-space:nowrap}
+.spacer{flex:1}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 12px;font:inherit;font-weight:550;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+main{padding:20px 0 60px}
+section.tab{display:none} section.tab.active{display:block}
+h2{font-size:20px;margin:0 0 4px} h3{font-size:16px;margin:0 0 8px}
+p.lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 14px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+label.f.wide{grid-column:1/-1}
+label.cb{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);padding-top:18px}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0;width:100%}
+input[type=checkbox]{width:auto}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn{font:inherit;font-weight:550;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.small{padding:3px 8px;font-size:13px}
+.btn.danger{color:var(--danger)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;box-shadow:var(--shadow)}
+details.sec>summary{cursor:pointer;padding:12px 16px;font-weight:600;display:flex;align-items:center;gap:10px;list-style:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details.sec[open]>summary::before{transform:rotate(90deg)}
+details.sec>.body{padding:0 16px 16px}
+.prog{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
+.hint{font-size:13px;color:var(--muted)}
+.note{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+.note.warn{background:var(--warn-soft)}
+/* Timeline */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:28px 110px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.tl li:last-child{border-bottom:0}
+.tl .d{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
+.tl .d small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.tl .t{font-weight:600}
+.tl .x{font-size:13px;color:var(--muted)}
+.tl li.done .t{text-decoration:line-through;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;font-weight:650;padding:1px 7px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.tag.over{background:var(--warn-soft);color:var(--warn)}
+.tag.soon{background:var(--accent-soft);color:var(--accent)}
+.tag.est{background:var(--surface2);color:var(--muted)}
+/* Procedures */
+.proc-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.proc-head .where{color:var(--muted);font-size:13px}
+.kv{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.kv td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.kv td:first-child{color:var(--muted);width:42%}
+.kv td.v{font-weight:550;word-break:break-word}
+.kv td.v.empty{color:var(--warn);font-weight:500;font-style:italic}
+.kv td:last-child{width:1%;white-space:nowrap}
+ul.docs{margin:6px 0 0;padding-left:18px;font-size:14px}
+.letter{width:100%;min-height:340px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg)}
+/* PDF mapping */
+.map{width:100%;border-collapse:collapse;font-size:13px}
+.map th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:6px}
+.map td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+.map td.fn{word-break:break-word;max-width:260px}
+.map td.fn small{display:block;color:var(--muted)}
+.map select,.map input{font-size:13px;padding:4px 6px}
+.map .preview{color:var(--muted);word-break:break-word}
+.src{font-size:11px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.src.auto{color:var(--accent)} .src.ki{color:var(--warn)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:calc(100% - 32px)}
+.toast.show{opacity:1}
+nav button svg{display:none}
+nav button .short{display:none}
+@media (max-width:640px){ nav button .short{display:inline} }
+.updbar{display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.18);align-items:center;gap:10px;max-width:520px;margin:0 auto}
+.updbar.show{display:flex}
+.install-steps{margin:6px 0 0;padding-left:20px;font-size:14px}
+@media (max-width:640px){
+  body{font-size:16px}
+  input,select,textarea{font-size:16px;padding:10px}
+  .btn{padding:10px 14px;min-height:44px}
+  .btn.small{min-height:36px;padding:6px 10px;font-size:14px}
+  header{position:static;padding-top:env(safe-area-inset-top)}
+  .top{padding:10px 0}
+  .top h1{font-size:17px}
+  .badge{font-size:11px}
+  main{padding:16px 0 calc(84px + env(safe-area-inset-bottom))}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);justify-content:space-around;padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:0}
+  nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-bottom:0;font-size:11px;border-radius:10px;min-width:0}
+  nav button svg{display:block;width:22px;height:22px}
+  nav button .long{display:none}
+  .mob-hide{display:none}
+  nav button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft)}
+  h2{font-size:19px}
+  .card,details.sec>.body{padding-left:12px;padding-right:12px}
+  details.sec>summary{padding:14px 12px}
+  .grid{grid-template-columns:1fr}
+  .row>.btn{flex:1 1 auto}
+  .toast{bottom:calc(90px + env(safe-area-inset-bottom))}
+  .updbar{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .kv tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding:6px 0}
+  .kv td{border:0;padding:2px 0}
+  .kv td:first-child{grid-column:1/-1;font-size:13px}
+  .kv td:last-child{grid-row:2;grid-column:2;align-self:center}
+  .tl li{grid-template-columns:24px 1fr}
+  .tl li .d{grid-column:2}
+  .tl li .c{grid-column:2}
+  .map thead{display:none}
+  .map tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}
+  .map td{display:block;border:0;padding:3px 0}
+  .kv td:first-child{width:auto}
+}
+#printArea{display:none}
+@media print{
+  header,main,.toast{display:none!important}
+  #printArea{display:block;color:#000;background:#fff;font:11pt/1.45 Georgia,"Times New Roman",serif;white-space:pre-wrap;padding:0}
+  body{background:#fff}
+  @page{margin:22mm 20mm}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Familien-Formularhelfer</h1>
+      <span class="badge" title="Diese Datei lädt nichts aus dem Internet und sendet nichts. Alle Daten bleiben in diesem Browser.">● offline · Daten bleiben auf dem Gerät</span>
+      <span class="spacer"></span>
+      <button class="btn small" id="btnInstall" hidden>App installieren</button>
+      <select id="theme" aria-label="Darstellung" style="width:auto">
+        <option value="">System</option><option value="light">Hell</option><option value="dark">Dunkel</option>
+      </select>
+    </div>
+    <nav role="tablist">
+      <button role="tab" data-tab="profil" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span><span class="long">1 · Meine </span>Daten</span></button>
+      <button role="tab" data-tab="fristen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><span class="long">2 · </span>Fristen</span></button>
+      <button role="tab" data-tab="antraege"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span><span class="long">3 · </span>Anträge<span class="long"> &amp; Briefe</span></span></button>
+      <button role="tab" data-tab="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 14l2 2 4-4.5"/></svg><span><span class="long">4 · </span>PDF<span class="long"> ausfüllen</span></span></button>
+      <button role="tab" data-tab="daten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg><span><span class="long">Import / Export</span><span class="short">Sichern</span></span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- PROFIL -->
+  <section class="tab active" id="tab-profil">
+    <h2>Deine Daten, einmal eingeben</h2>
+    <p class="lead">Alles, was in den Anträgen immer wieder abgefragt wird. Fülle aus, was du hast, der Rest kann leer bleiben. Gespeichert wird automatisch, nur in diesem Browser auf diesem Gerät.</p>
+    <div id="profileForm"></div>
+  </section>
+
+  <!-- FRISTEN -->
+  <section class="tab" id="tab-fristen">
+    <h2>Fristen &amp; Reihenfolge</h2>
+    <p class="lead">Berechnet aus dem errechneten Entbindungstermin und, sobald eingetragen, dem echten Geburtsdatum. Abhaken kannst du direkt hier.</p>
+    <div id="timeline"></div>
+    <p class="hint">Alle Angaben ohne Gewähr, Stand 2026. Fristen können sich durch Gesetzesänderungen oder Sonderfälle (Frühgeburt, Mehrlinge, Selbstständigkeit, Beamtinnen) verschieben. Im Zweifel bei der jeweiligen Stelle nachfragen.</p>
+  </section>
+
+  <!-- ANTRÄGE -->
+  <section class="tab" id="tab-antraege">
+    <h2>Anträge &amp; Briefe</h2>
+    <p class="lead">Zu jedem Antrag siehst du, wo er hingeht, welche Unterlagen du brauchst, und alle Werte zum Abtippen oder Kopieren (praktisch für Online-Portale wie ElterngeldDigital). Briefe an den Arbeitgeber werden fertig erstellt.</p>
+    <div id="procs"></div>
+  </section>
+
+  <!-- PDF -->
+  <section class="tab" id="tab-pdf">
+    <h2>Offizielles PDF-Formular automatisch ausfüllen</h2>
+    <p class="lead">Lade ein ausfüllbares PDF (z. B. Kindergeld-Antrag KG1, Anlage Kind, ein Elterngeld-Antrag deines Bundeslands). Die App erkennt die Felder, ordnet deine Daten zu, und du lädst das ausgefüllte PDF wieder herunter. Das PDF wird nirgendwohin hochgeladen.</p>
+    <div class="card">
+      <div class="drop" id="drop" tabindex="0">PDF hierher ziehen oder <u>klicken zum Auswählen</u></div>
+      <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
+      <div class="row" style="margin-top:12px">
+        <label class="f" style="width:auto">Antragsteller:in in diesem Formular
+          <select id="applicant" style="width:auto"><option value="mutter">Mutter / schwangere Person</option><option value="partner">Partner:in</option></select>
+        </label>
+      </div>
+    </div>
+    <div id="pdfResult"></div>
+    <details class="sec" id="kiBox">
+      <summary>Optional: lokale KI für schwierige Formulare (Ollama)</summary>
+      <div class="body">
+        <p class="hint">Manche Formulare haben kryptische Feldnamen wie „Textfeld 37“. Wenn auf deinem Rechner <b>Ollama</b> läuft, kann ein lokales Sprachmodell die Zuordnung vorschlagen. An das Modell gehen <b>nur die Feldnamen des Formulars und die Namen deiner Datenfelder, niemals deine Werte</b>. Und auch das verlässt deinen Rechner nicht.</p>
+        <div class="grid">
+          <label class="f">Ollama-Adresse<input id="kiUrl" value="http://localhost:11434"></label>
+          <label class="f">Modell<input id="kiModel" value="qwen2.5:7b"></label>
+        </div>
+        <p class="hint">Einrichten: <code>ollama pull qwen2.5:7b</code>, dann Ollama mit <code>OLLAMA_ORIGINS="*"</code> starten, damit diese lokale Datei darauf zugreifen darf.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- DATEN -->
+  <section class="tab" id="tab-daten">
+    <h2>Import / Export</h2>
+    <p class="lead">Sichere deine Daten als Datei (auf Wunsch mit Passwort verschlüsselt) oder füge sie aus einer Datei bzw. als Text ein, z. B. auf einem anderen Gerät.</p>
+    <div class="card" id="installCard">
+      <h3>Als App aufs Handy</h3>
+      <p class="hint" style="margin-top:0">Einmal installiert, startet der Formularhelfer wie eine normale App vom Startbildschirm und funktioniert auch ohne Internet. Deine Daten werden dabei nirgendwohin übertragen.</p>
+      <div id="installAndroid">
+        <b style="font-size:14px">Android (Chrome)</b>
+        <ol class="install-steps"><li>Oben rechts auf ⋮ tippen</li><li>„App installieren“ oder „Zum Startbildschirm hinzufügen“</li></ol>
+      </div>
+      <div id="installIos" style="margin-top:8px">
+        <b style="font-size:14px">iPhone / iPad (Safari)</b>
+        <ol class="install-steps"><li>Unten auf das Teilen-Symbol (□↑) tippen</li><li>„Zum Home-Bildschirm“ wählen</li></ol>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="btnInstall2" hidden>Jetzt installieren</button>
+        <a class="btn" id="btnSaveApp" href="index.html" download="Familien-Formularhelfer.html" hidden>App als Datei herunterladen (für PC, ganz ohne Browser-Speicher)</a>
+      </div>
+      <p class="hint" id="installState"></p>
+    </div>
+    <div class="card">
+      <h3>Exportieren</h3>
+      <div class="row">
+        <input type="password" id="expPw" placeholder="Passwort (optional, empfohlen)" autocomplete="new-password" style="max-width:280px">
+        <button class="btn primary" id="btnExport">Als Datei speichern</button>
+        <button class="btn" id="btnTemplate">Leere Vorlage herunterladen</button>
+      </div>
+      <p class="hint">Mit Passwort wird die Datei mit AES-256-GCM verschlüsselt. Ohne Passwort ist es eine lesbare JSON-Datei, also sorgsam aufbewahren.</p>
+    </div>
+    <div class="card">
+      <h3>Importieren</h3>
+      <div class="row">
+        <input type="file" id="impFile" accept=".json,.txt,application/json" style="max-width:320px">
+        <input type="password" id="impPw" placeholder="Passwort (falls verschlüsselt)" autocomplete="current-password" style="max-width:240px">
+      </div>
+      <p class="hint" style="margin-top:12px">… oder Text einfügen: JSON, oder einfache Zeilen wie <code>mutter.vorname: Anna</code></p>
+      <textarea id="impText" placeholder='{"mutter":{"vorname":"Anna"}}  oder  mutter.vorname: Anna'></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn primary" id="btnImportText">Text übernehmen</button>
+        <label class="cb" style="padding:0"><input type="checkbox" id="impMerge" checked> mit vorhandenen Daten zusammenführen</label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Speicherung auf diesem Gerät</h3>
+      <label class="cb" style="padding:0"><input type="checkbox" id="persist"> Daten in diesem Browser merken (unverschlüsselt im lokalen Speicher)</label>
+      <p class="hint">Ausgeschaltet sind die Daten nach dem Schließen weg. Exportiere sie vorher.</p>
+      <button class="btn danger" id="btnWipe">Alle Daten auf diesem Gerät löschen</button>
+    </div>
+  </section>
+</main>
+
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="updbar" id="updbar" role="alert"><span style="flex:1;font-size:14px">Eine neue Version ist da.</span><button class="btn small primary" id="btnUpdate">Aktualisieren</button></div>
+
+<script>/*PDFLIB*/</script>
+<script>
+"use strict";
+/* =========================================================
+   Datenmodell
+   ========================================================= */
+const KV_ART = ['', 'gesetzlich pflichtversichert', 'gesetzlich freiwillig versichert', 'familienversichert', 'privat versichert'];
+const ERWERB = ['', 'angestellt', 'selbstständig', 'verbeamtet', 'Minijob', 'in Ausbildung / Studium', 'arbeitslos (ALG I)', 'Bürgergeld', 'ohne Erwerbstätigkeit'];
+
+function personFields(extra){
+  return [
+    ...(extra||[]),
+    {k:'vorname', l:'Vorname(n)'},
+    {k:'nachname', l:'Nachname'},
+    {k:'geburtsname', l:'Geburtsname (falls abweichend)'},
+    {k:'geburtsdatum', l:'Geburtsdatum', t:'date'},
+    {k:'geburtsort', l:'Geburtsort'},
+    {k:'staatsangehoerigkeit', l:'Staatsangehörigkeit'},
+    {k:'steuerId', l:'Steuer-ID (11 Ziffern)'},
+    {k:'svNummer', l:'Rentenversicherungsnummer'},
+    {k:'telefon', l:'Telefon', t:'tel'},
+    {k:'email', l:'E-Mail', t:'email'},
+    {k:'krankenkasse', l:'Krankenkasse'},
+    {k:'kvArt', l:'Versicherungsart', t:'select', o:KV_ART},
+    {k:'kvNummer', l:'Krankenversichertennummer'},
+    {k:'erwerb', l:'Erwerbsstatus', t:'select', o:ERWERB},
+    {k:'arbeitgeber', l:'Arbeitgeber'},
+    {k:'arbeitgeberAnschrift', l:'Anschrift Arbeitgeber', t:'textarea'},
+    {k:'personalnummer', l:'Personalnummer'},
+    {k:'wochenstunden', l:'Wochenstunden', t:'number'},
+    {k:'nettoMonat', l:'Netto pro Monat (ca., €)', t:'number'},
+  ];
+}
+
+const SCHEMA = [
+  {id:'mutter', title:'Mutter / schwangere Person', fields: personFields()},
+  {id:'partner', title:'Partner:in / anderer Elternteil', fields: personFields([
+    {k:'vorhanden', l:'Es gibt einen zweiten Elternteil im Haushalt', t:'checkbox'},
+    {k:'rolle', l:'Rolle', t:'select', o:['', 'Vater', 'Mutter', 'anderer Elternteil']},
+  ])},
+  {id:'adresse', title:'Gemeinsame Anschrift', fields:[
+    {k:'strasse', l:'Straße'}, {k:'hausnummer', l:'Hausnummer'},
+    {k:'adresszusatz', l:'Adresszusatz (c/o, Etage)'},
+    {k:'plz', l:'PLZ'}, {k:'ort', l:'Ort'},
+  ]},
+  {id:'haushalt', title:'Familienstand', fields:[
+    {k:'familienstand', l:'Familienstand', t:'select', o:['', 'verheiratet', 'eingetragene Lebenspartnerschaft', 'ledig', 'geschieden', 'verwitwet', 'getrennt lebend']},
+    {k:'heiratsdatum', l:'Datum der Eheschließung', t:'date'},
+    {k:'heiratsort', l:'Ort der Eheschließung (Standesamt)'},
+    {k:'alleinerziehend', l:'alleinerziehend', t:'checkbox'},
+    {k:'weitereKinder', l:'Weitere Kinder im Haushalt (Name, Geburtsdatum, je Zeile)', t:'textarea', wide:true},
+  ]},
+  {id:'bank', title:'Bankverbindung', fields:[
+    {k:'kontoinhaber', l:'Kontoinhaber:in'}, {k:'iban', l:'IBAN'}, {k:'bic', l:'BIC'}, {k:'bank', l:'Name der Bank'},
+  ]},
+  {id:'kind', title:'Kind', fields:[
+    {k:'et', l:'Errechneter Entbindungstermin (ET)', t:'date'},
+    {k:'geburtsdatum', l:'Tatsächliches Geburtsdatum', t:'date'},
+    {k:'vornamen', l:'Vorname(n) des Kindes'},
+    {k:'nachname', l:'Nachname des Kindes'},
+    {k:'geschlecht', l:'Geschlecht', t:'select', o:['', 'weiblich', 'männlich', 'divers', 'ohne Angabe']},
+    {k:'geburtsort', l:'Geburtsort'},
+    {k:'klinik', l:'Geburtsklinik / Geburtshaus'},
+    {k:'steuerId', l:'Steuer-ID des Kindes (kommt per Post)'},
+    {k:'versichertBei', l:'Familienversichert über', t:'select', o:['', 'Mutter', 'Partner:in']},
+    {k:'mehrlinge', l:'Mehrlingsgeburt', t:'checkbox'},
+    {k:'fruehgeburt', l:'Frühgeburt', t:'checkbox'},
+    {k:'behinderung', l:'Behinderung festgestellt (innerhalb 8 Wochen)', t:'checkbox'},
+  ]},
+  {id:'plan', title:'Planung Elternzeit, Elterngeld, Kita', fields:[
+    {k:'ezMutterVon', l:'Elternzeit Mutter von', t:'date'}, {k:'ezMutterBis', l:'Elternzeit Mutter bis', t:'date'},
+    {k:'ezPartnerVon', l:'Elternzeit Partner:in von', t:'date'}, {k:'ezPartnerBis', l:'Elternzeit Partner:in bis', t:'date'},
+    {k:'egMutter', l:'Elterngeld Mutter (z. B. „Lebensmonat 1–12 Basis“)'},
+    {k:'egPartner', l:'Elterngeld Partner:in (z. B. „LM 13–14 Basis“)'},
+    {k:'kitaAb', l:'Kita / Tagespflege gewünscht ab', t:'date'},
+    {k:'kitaStunden', l:'Betreuungsumfang (Std./Woche)', t:'number'},
+  ]},
+];
+
+/* Abgeleitete Werte, auch im PDF-Mapping wählbar */
+const DERIVED = [
+  {key:'mutter.vollname', label:'Mutter: Vor- und Nachname', fn:p=>join(' ',p.mutter.vorname,p.mutter.nachname)},
+  {key:'mutter.nameKomma', label:'Mutter: Nachname, Vorname', fn:p=>join(', ',p.mutter.nachname,p.mutter.vorname)},
+  {key:'partner.vollname', label:'Partner:in: Vor- und Nachname', fn:p=>join(' ',p.partner.vorname,p.partner.nachname)},
+  {key:'partner.nameKomma', label:'Partner:in: Nachname, Vorname', fn:p=>join(', ',p.partner.nachname,p.partner.vorname)},
+  {key:'kind.vollname', label:'Kind: Vor- und Nachname', fn:p=>join(' ',p.kind.vornamen,p.kind.nachname)},
+  {key:'kind.geburtOderEt', label:'Kind: Geburtsdatum, sonst ET', fn:p=>fmtDate(p.kind.geburtsdatum||p.kind.et)},
+  {key:'adresse.strasseHnr', label:'Anschrift: Straße + Hausnummer', fn:p=>join(' ',p.adresse.strasse,p.adresse.hausnummer)},
+  {key:'adresse.plzOrt', label:'Anschrift: PLZ + Ort', fn:p=>join(' ',p.adresse.plz,p.adresse.ort)},
+  {key:'adresse.einzeilig', label:'Anschrift: komplett in einer Zeile', fn:p=>join(', ',join(' ',p.adresse.strasse,p.adresse.hausnummer),p.adresse.adresszusatz,join(' ',p.adresse.plz,p.adresse.ort))},
+  {key:'bank.ibanFormat', label:'IBAN in 4er-Gruppen', fn:p=>(p.bank.iban||'').replace(/\s+/g,'').replace(/(.{4})/g,'$1 ').trim()},
+  {key:'mutterschutz.beginn', label:'Mutterschutz: Beginn', fn:p=>fmtDate(mutterschutz(p).beginn)},
+  {key:'mutterschutz.ende', label:'Mutterschutz: Ende', fn:p=>fmtDate(mutterschutz(p).ende)},
+  {key:'heute.datum', label:'Heutiges Datum', fn:()=>fmtDate(today())},
+  {key:'heute.ortDatum', label:'Ort, Datum (heute)', fn:p=>join(', ',p.adresse.ort,fmtDate(today()))},
+];
+
+const ALL_KEYS = [];
+for(const s of SCHEMA) for(const f of s.fields) ALL_KEYS.push({key:s.id+'.'+f.k, label:s.title.split(' /')[0].split(' (')[0]+': '+f.l, t:f.t, group:s.title});
+for(const d of DERIVED) ALL_KEYS.push({key:d.key, label:d.label, group:'Kombiniert / berechnet', derived:true});
+const KEY_INFO = Object.fromEntries(ALL_KEYS.map(k=>[k.key,k]));
+
+function emptyProfile(){
+  const p = {};
+  for(const s of SCHEMA){ p[s.id] = {}; for(const f of s.fields) p[s.id][f.k] = f.t==='checkbox' ? (s.id==='partner'&&f.k==='vorhanden') : ''; }
+  p._status = {};
+  return p;
+}
+
+/* =========================================================
+   Hilfsfunktionen
+   ========================================================= */
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v==null || v===false) continue;
+    if(k==='class') el.className=v; else if(k.startsWith('on')) el.addEventListener(k.slice(2),v);
+    else if(k==='html') el.innerHTML=v; else el.setAttribute(k, v===true?'':v);
+  }
+  for(const c of kids.flat()) if(c!=null && c!==false) el.append(c instanceof Node ? c : String(c));
+  return el;
+}
+function join(sep,...parts){ return parts.map(x=>(x==null?'':String(x)).trim()).filter(Boolean).join(sep); }
+function parseDate(s){ if(!s) return null; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s); if(!m) return null; return new Date(+m[1],+m[2]-1,+m[3]); }
+function toIso(d){ return d ? d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') : ''; }
+function fmtDate(d){ if(typeof d==='string') d=parseDate(d); if(!d) return ''; return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(); }
+function addDays(d,n){ if(!d) return null; const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function addMonths(d,n){ if(!d) return null; const x=new Date(d.getFullYear(), d.getMonth()+n, d.getDate()); if(x.getDate()!==d.getDate()) x.setDate(0); return x; }
+function today(){ const t=new Date(); return new Date(t.getFullYear(),t.getMonth(),t.getDate()); }
+function norm(s){ return String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,''); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){ const ta=h('textarea',{style:'position:fixed;opacity:0'}); ta.value=text; document.body.append(ta); ta.select(); try{document.execCommand('copy');}catch(_){} ta.remove(); }
+  toast('Kopiert');
+}
+function download(name, data, type){
+  const blob = data instanceof Blob ? data : new Blob([data],{type:type||'application/octet-stream'});
+  const a = h('a',{href:URL.createObjectURL(blob), download:name}); document.body.append(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500);
+}
+function store(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
+function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+/* =========================================================
+   Zustand
+   ========================================================= */
+let P = emptyProfile();
+let persist = load('fh.persist') !== '0';
+function deepMerge(base, add){
+  for(const [k,v] of Object.entries(add||{})){
+    if(v && typeof v==='object' && !Array.isArray(v)){ if(!base[k]||typeof base[k]!=='object') base[k]={}; deepMerge(base[k],v); }
+    else base[k]=v;
+  }
+  return base;
+}
+try{ const raw=load('fh.profile'); if(raw && persist) P = deepMerge(emptyProfile(), JSON.parse(raw)); }catch(e){}
+function save(){ if(persist) store('fh.profile', JSON.stringify(P)); }
+function getPath(path){ const [a,b]=path.split('.'); return P[a]?.[b]; }
+function setPath(path,val){ const [a,b]=path.split('.'); (P[a] ||= {})[b]=val; }
+
+/** Wert für Anzeige/Ausfüllen (Datum deutsch, Checkbox ja/nein) */
+function val(key){
+  const d = DERIVED.find(x=>x.key===key);
+  if(d) return d.fn(P) || '';
+  const info = KEY_INFO[key]; const v = getPath(key);
+  if(info?.t==='date') return fmtDate(v);
+  if(info?.t==='checkbox') return v ? 'ja' : 'nein';
+  return v==null ? '' : String(v);
+}
+function hasPartner(){ return !!P.partner.vorhanden; }
+function birth(){ return parseDate(P.kind.geburtsdatum); }
+function birthOrEt(){ return birth() || parseDate(P.kind.et); }
+function mutterschutz(p){
+  const et = parseDate(p.kind.et), b = parseDate(p.kind.geburtsdatum);
+  const nach = (p.kind.mehrlinge||p.kind.fruehgeburt||p.kind.behinderung) ? 84 : 56;
+  const beginn = et ? addDays(et,-42) : null;
+  let ende = null;
+  if(b){
+    ende = addDays(b, nach);
+    // Bei vorzeitiger Geburt verlängert sich die Schutzfrist nach der Geburt um die nicht genommenen Tage vor der Geburt
+    if(et && b < et) ende = addDays(ende, Math.min(42, Math.round((et-b)/864e5)));
+  } else if(et) ende = addDays(et, nach);
+  return {beginn, ende, nachTage:nach};
+}
+
+/* =========================================================
+   Tab 1: Profil-Formular
+   ========================================================= */
+function renderProfile(){
+  const root = $('#profileForm'); root.innerHTML='';
+  SCHEMA.forEach((s,i)=>{
+    const grid = h('div',{class:'grid'});
+    for(const f of s.fields){
+      const path = s.id+'.'+f.k; const v = getPath(path);
+      let input;
+      if(f.t==='select'){ input = h('select',{'data-path':path}, f.o.map(o=>h('option',{value:o, selected:o===v},o||'–'))); }
+      else if(f.t==='textarea'){ input = h('textarea',{'data-path':path}); input.value=v||''; }
+      else if(f.t==='checkbox'){ input = h('input',{type:'checkbox','data-path':path, checked:!!v}); grid.append(h('label',{class:'cb'+(f.wide?' wide':'')},input,f.l)); continue; }
+      else input = h('input',{type:f.t||'text', value:v||'', 'data-path':path, inputmode:f.t==='number'?'decimal':null, autocomplete:'off'});
+      grid.append(h('label',{class:'f'+(f.wide||f.t==='textarea'?' wide':'')}, f.l, input));
+    }
+    const det = h('details',{class:'sec', open:i<2||null, 'data-sec':s.id}, h('summary',{}, s.title, h('span',{class:'prog'})), h('div',{class:'body'},grid));
+    root.append(det);
+  });
+  updateProgress();
+}
+function onProfileInput(e){
+  const el = e.target; const path = el.dataset.path; if(!path) return;
+  let v = el.type==='checkbox' ? el.checked : el.value;
+  if(path.endsWith('.iban') && e.type==='change') { v = v.toUpperCase().replace(/\s+/g,''); el.value=v; }
+  if(path.endsWith('.steuerId') && e.type==='change') { v = v.replace(/\s+/g,''); el.value=v; }
+  setPath(path, v); save(); updateProgress();
+  if(e.type==='change'){ validateField(el, path, v); refreshDerivedViews(); }
+}
+function validateField(el, path, v){
+  let msg='';
+  if(v && path.endsWith('.iban') && !ibanOk(v)) msg='IBAN-Prüfsumme stimmt nicht, bitte nochmal prüfen.';
+  if(v && path.endsWith('.steuerId') && !/^\d{11}$/.test(v)) msg='Die Steuer-ID hat genau 11 Ziffern.';
+  el.setCustomValidity(msg); if(msg){ el.reportValidity(); }
+}
+function ibanOk(iban){
+  const s = iban.replace(/\s+/g,'').toUpperCase(); if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s)) return false;
+  const r = (s.slice(4)+s.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);
+  let m=0; for(const ch of r) m=(m*10+ +ch)%97; return m===1;
+}
+function updateProgress(){
+  for(const s of SCHEMA){
+    const det = $(`details[data-sec="${s.id}"]`); if(!det) continue;
+    const fs = s.fields.filter(f=>f.t!=='checkbox');
+    const n = fs.filter(f=>String(P[s.id][f.k]||'').trim()).length;
+    det.querySelector('.prog').textContent = n+' / '+fs.length+' ausgefüllt';
+  }
+}
+
+/* =========================================================
+   Tab 2: Fristen
+   ========================================================= */
+function buildTimeline(){
+  const et = parseDate(P.kind.et), b = birth(), g = birthOrEt();
+  const ms = mutterschutz(P);
+  const est = !b; // Geburtsdatum noch geschätzt
+  const verh = /verheiratet|Lebenspartner/.test(P.haushalt.familienstand);
+  const items = [];
+  const add = (id,date,title,text,opts={})=>items.push({id,date,title,text,...opts});
+  if(!et && !b) return null;
+
+  add('hebamme', et&&addDays(et,-245), 'Hebamme suchen', 'So früh wie möglich. In vielen Regionen sind Hebammen Monate im Voraus ausgebucht. Die Kosten trägt die Krankenkasse.', {hint:'so früh wie möglich'});
+  add('ag', et&&addDays(et,-196), 'Arbeitgeber über Schwangerschaft informieren', 'Keine feste Frist, oft nach der 12. SSW. Erst ab der Mitteilung greifen Mutterschutz-Regeln am Arbeitsplatz und der Kündigungsschutz wird praktisch wirksam. Brief unter „Anträge & Briefe“.', {hint:'Empfehlung', proc:'ag-mitteilung', skip:!P.mutter.arbeitgeber && P.mutter.erwerb!=='angestellt'});
+  add('stiftung', et&&addDays(et,-84), 'Bundesstiftung Mutter und Kind (bei geringem Einkommen)', 'Muss vor der Geburt über eine Schwangerschaftsberatungsstelle beantragt werden. Zuschüsse für Erstausstattung usw.', {hint:'nur vor der Geburt möglich'});
+  if(!verh && hasPartner()) add('vaterschaft', et&&addDays(et,-56), 'Vaterschaftsanerkennung & Sorgeerklärung', 'Bei unverheirateten Eltern. Kostenlos beim Jugendamt, schon vor der Geburt möglich. Dann steht der zweite Elternteil direkt in der Geburtsurkunde.', {proc:'vaterschaft'});
+  add('klinik', et&&addDays(et,-56), 'In der Geburtsklinik anmelden', 'Meist ca. 4–8 Wochen vor dem ET, viele Kliniken bieten Infoabende an.');
+  add('mg', et&&addDays(et,-49), 'Mutterschaftsgeld beantragen', 'Frühestens 7 Wochen vor dem ET mit der ärztlichen Bescheinigung über den voraussichtlichen Entbindungstag (kommt bei vielen Kassen inzwischen elektronisch). Gesetzlich Versicherte: bei der eigenen Krankenkasse. Privat oder familienversichert und angestellt (z. B. Minijob): beim Bundesamt für Soziale Sicherung.', {proc:'mutterschaftsgeld'});
+  if(P.mutter.arbeitgeber || P.mutter.erwerb==='angestellt'){
+    const ezStart = parseDate(P.plan.ezMutterVon) || (ms.ende && addDays(ms.ende,1));
+    if(ezStart) add('ez-m', addDays(ezStart,-49), 'Elternzeit Mutter beim Arbeitgeber anmelden', 'Schriftlich mit Unterschrift (keine E-Mail!), spätestens 7 Wochen vor Beginn. Du musst festlegen, für welche Zeiträume in den ersten 2 Jahren du Elternzeit nimmst. Beginn: '+fmtDate(ezStart)+'. Tipp: am besten schon vor der Geburt erledigen, dann hast du es danach nicht im Kopf.', {proc:'ez-mutter', estimate:est && !P.plan.ezMutterVon});
+  }
+  if(hasPartner() && (P.partner.arbeitgeber || P.partner.erwerb==='angestellt')){
+    const ezStart = parseDate(P.plan.ezPartnerVon) || g;
+    if(ezStart) add('ez-p', addDays(ezStart,-49), 'Elternzeit Partner:in beim Arbeitgeber anmelden', 'Schriftlich mit Unterschrift, spätestens 7 Wochen vor Beginn. Beginn: '+fmtDate(ezStart)+(P.plan.ezPartnerVon?'':' (angenommen: ab Geburt)')+'.', {proc:'ez-partner', estimate:!P.plan.ezPartnerVon});
+  }
+  add('ms', ms.beginn, 'Mutterschutz beginnt', '6 Wochen vor dem ET. Du darfst freiwillig weiterarbeiten, wenn du das ausdrücklich erklärst.', {milestone:true});
+  add('geburt', g, b?'Geburt':'Errechneter Entbindungstermin', b?'Herzlichen Glückwunsch!':'Ab hier werden alle folgenden Fristen geschätzt, bis du das echte Geburtsdatum einträgst.', {milestone:true});
+  add('standesamt', g&&addDays(g,7), 'Geburt beim Standesamt anzeigen', 'Innerhalb einer Woche. Bei Klinikgeburten übernimmt das oft die Klinik, du reichst nur die Unterlagen ein. Lass dir die kostenlosen Geburtsbescheinigungen für Elterngeld, Kindergeld und Krankenkasse mitgeben.', {proc:'standesamt', estimate:est});
+  add('kk-kind', g&&addDays(g,14), 'Kind bei der Krankenkasse anmelden (Familienversicherung)', 'Mit Geburtsbescheinigung. Gleichzeitig die Geburt für das Mutterschaftsgeld melden, damit die Zahlung nach der Geburt weiterläuft.', {proc:'familienversicherung', estimate:est});
+  add('ag-geburt', g&&addDays(g,14), 'Arbeitgeber die Geburt mitteilen', 'Geburtsurkunde vorlegen. Danach wird das Ende des Mutterschutzes und der Zuschuss zum Mutterschaftsgeld berechnet.', {estimate:est, skip:!P.mutter.arbeitgeber && P.mutter.erwerb!=='angestellt'});
+  add('steuerid', g&&addDays(g,28), 'Steuer-ID des Kindes kommt per Post', 'Automatisch vom Bundeszentralamt für Steuern, meist 2–4 Wochen nach der Anmeldung. Brauchst du für das Kindergeld.', {estimate:est, milestone:true});
+  add('elterngeld', g&&addDays(addMonths(g,3),-1), 'Elterngeld beantragen', 'Rückwirkend wird nur für die letzten 3 Lebensmonate vor dem Monat gezahlt, in dem der Antrag eingeht. Am sichersten innerhalb der ersten 3 Lebensmonate, am besten direkt nach Erhalt der Geburtsbescheinigung. Beide Elternteile unterschreiben.', {proc:'elterngeld', estimate:est, hint:'sicherste Frist'});
+  add('kindergeld', g&&addDays(addMonths(g,6),-1), 'Kindergeld beantragen', 'Rückwirkend nur für 6 Monate. Am besten sofort, sobald die Steuer-ID des Kindes da ist. Formulare KG1 + Anlage Kind, oder online bei der Familienkasse.', {proc:'kindergeld', estimate:est, hint:'spätestens'});
+  add('ms-ende', ms.ende, 'Mutterschutz endet', (ms.nachTage===84?'12':'8')+' Wochen nach der Geburt'+(ms.nachTage===84?' (Früh-/Mehrlingsgeburt oder Behinderung)':'')+'.', {milestone:true, estimate:est});
+  const kitaAb = parseDate(P.plan.kitaAb);
+  add('kita', kitaAb ? addMonths(kitaAb,-9) : (g&&addDays(g,30)), 'Kita / Tagespflege anmelden', 'Rechtsanspruch ab dem 1. Geburtstag. In vielen Städten schon kurz nach der Geburt anmelden, oft über ein Online-Portal der Stadt.', {proc:'kita', estimate:!kitaAb});
+  if(P.haushalt.alleinerziehend) add('uvg', g&&addDays(g,30), 'Unterhaltsvorschuss prüfen', 'Wenn der andere Elternteil keinen oder zu wenig Unterhalt zahlt: Antrag beim Jugendamt.', {estimate:est});
+
+  return items.filter(i=>!i.skip).sort((a,b)=>(a.date||0)-(b.date||0));
+}
+function renderTimeline(){
+  const root = $('#timeline'); root.innerHTML='';
+  const items = buildTimeline();
+  if(!items){ root.append(h('div',{class:'note warn'},'Trage zuerst unter „Meine Daten → Kind“ den errechneten Entbindungstermin ein.')); return; }
+  const t = today(); const ul = h('ul',{class:'tl'});
+  for(const it of items){
+    const done = !!P._status[it.id];
+    let tag=null;
+    if(it.date && !done && !it.milestone){
+      const diff = Math.round((it.date - t)/864e5);
+      if(diff<0) tag=h('span',{class:'tag over'},'überfällig?');
+      else if(diff<=14) tag=h('span',{class:'tag soon'},diff===0?'heute':'in '+diff+' Tagen');
+    }
+    const cb = it.milestone ? h('span',{'aria-hidden':'true',style:'text-align:center;color:var(--muted)'},'◆')
+      : h('input',{type:'checkbox', checked:done, 'aria-label':'erledigt: '+it.title, onchange:e=>{P._status[it.id]=e.target.checked; save(); renderTimeline();}});
+    ul.append(h('li',{class:done?'done':''},
+      cb,
+      h('div',{class:'d'}, it.date?fmtDate(it.date):'—', h('small',{}, it.hint || (it.estimate?'geschätzt':''))),
+      h('div',{class:'c'}, h('div',{class:'t'}, it.title, tag, it.estimate&&!it.hint?h('span',{class:'tag est'},'≈'):null),
+        h('div',{class:'x'}, it.text), it.proc ? h('button',{class:'btn small',style:'margin-top:6px',onclick:()=>{showTab('antraege'); setTimeout(()=>{const el=document.getElementById('proc-'+it.proc); if(el){el.open=true; el.scrollIntoView({behavior:'smooth',block:'start'});}},30);}},'Zum Antrag →') : null)
+    ));
+  }
+  root.append(h('div',{class:'card'},ul));
+}
+
+/* =========================================================
+   Tab 3: Anträge & Briefe
+   ========================================================= */
+const PROCS = [
+  {id:'ag-mitteilung', title:'Mitteilung der Schwangerschaft an den Arbeitgeber', where:'Arbeitgeber / Personalabteilung',
+   docs:['Ärztliche Bescheinigung oder Kopie des Mutterpasses (Seite mit ET), wenn der Arbeitgeber sie verlangt. Die Kosten trägt dann der Arbeitgeber.'],
+   fields:['mutter.vollname','mutter.personalnummer','mutter.arbeitgeber','kind.et','mutterschutz.beginn'],
+   letter:'mitteilung'},
+  {id:'mutterschaftsgeld', title:'Mutterschaftsgeld', where:'Krankenkasse der Mutter · bei Privat- oder Familienversicherung: Bundesamt für Soziale Sicherung (mutterschaftsgeld.de)',
+   docs:['Ärztliche Bescheinigung über den voraussichtlichen Entbindungstag (frühestens 7 Wochen vor ET)','Nach der Geburt: Geburtsbescheinigung „für Mutterschaftsgeld“ vom Standesamt','Der Arbeitgeber meldet das Gehalt elektronisch an die Kasse'],
+   fields:['mutter.vollname','mutter.geburtsdatum','adresse.einzeilig','mutter.krankenkasse','mutter.kvArt','mutter.kvNummer','mutter.arbeitgeber','kind.et','kind.geburtsdatum','mutterschutz.beginn','mutterschutz.ende','bank.kontoinhaber','bank.ibanFormat','bank.bic']},
+  {id:'vaterschaft', title:'Vaterschaftsanerkennung & gemeinsame Sorgeerklärung', where:'Jugendamt (kostenlos), Standesamt oder Notar · nur bei unverheirateten Eltern · Termin nötig, beide persönlich',
+   docs:['Personalausweise oder Reisepässe beider Eltern','Geburtsurkunden beider Eltern','Mutterpass (vor der Geburt) bzw. Geburtsurkunde des Kindes','ggf. Nachweis über Auflösung früherer Ehen'],
+   fields:['mutter.vollname','mutter.geburtsname','mutter.geburtsdatum','mutter.geburtsort','mutter.staatsangehoerigkeit','partner.vollname','partner.geburtsdatum','partner.geburtsort','partner.staatsangehoerigkeit','adresse.einzeilig','kind.et']},
+  {id:'standesamt', title:'Geburtsanzeige & Geburtsurkunde', where:'Standesamt am Geburtsort · Frist: 1 Woche · bei Klinikgeburt oft über die Klinik',
+   docs:['Geburtsanzeige der Klinik','Personalausweise der Eltern','Verheiratet: Eheurkunde (bzw. beglaubigter Ausdruck aus dem Eheregister)','Unverheiratet: Geburtsurkunde der Mutter, ggf. Vaterschaftsanerkennung und Sorgeerklärung','Bei ausländischer Staatsangehörigkeit: ggf. Pass, Aufenthaltstitel, übersetzte Urkunden'],
+   tip:'Frag ausdrücklich nach den kostenlosen Geburtsbescheinigungen für Elterngeld, Kindergeld und Mutterschaftsgeld/Krankenkasse.',
+   fields:['kind.vornamen','kind.nachname','kind.geschlecht','kind.geburtsdatum','kind.geburtsort','kind.klinik','mutter.vollname','mutter.geburtsname','mutter.geburtsdatum','mutter.geburtsort','partner.vollname','partner.geburtsdatum','partner.geburtsort','haushalt.familienstand','haushalt.heiratsdatum','haushalt.heiratsort','adresse.einzeilig']},
+  {id:'familienversicherung', title:'Familienversicherung des Kindes', where:'Krankenkasse (meist online-Formular oder App der Kasse)',
+   docs:['Geburtsbescheinigung „für die Krankenkasse“','Bei unterschiedlichen Kassen der Eltern: Wahl der Kasse; bei Privatversicherung eines Elternteils mit hohem Einkommen gelten Sonderregeln'],
+   fields:['kind.vollname','kind.geburtsdatum','kind.geschlecht','kind.versichertBei','mutter.vollname','mutter.krankenkasse','mutter.kvNummer','partner.vollname','partner.krankenkasse','partner.kvNummer','adresse.einzeilig']},
+  {id:'elterngeld', title:'Elterngeld', where:'Elterngeldstelle deines Bundeslands · in den meisten Ländern online über ElterngeldDigital (elterngeld-digital.de) · Infos: familienportal.de',
+   docs:['Geburtsbescheinigung „für Elterngeld“','Einkommensnachweise der letzten 12 Monate vor dem Mutterschutz (Gehaltsabrechnungen) bzw. Steuerbescheid bei Selbstständigen','Bescheinigung über Mutterschaftsgeld (Krankenkasse) und Arbeitgeberzuschuss','Arbeitgeberbescheinigung über die Elternzeit / Arbeitszeit während des Bezugs','Steuer-IDs beider Elternteile'],
+   tip:'Elterngeld gibt es rückwirkend nur für 3 Lebensmonate. Einkommensgrenze: für Geburten ab 1. April 2025 liegt sie bei 175.000 € zu versteuerndem Jahreseinkommen (Paare und Alleinerziehende).',
+   fields:['mutter.vollname','mutter.geburtsdatum','mutter.steuerId','mutter.staatsangehoerigkeit','mutter.erwerb','mutter.arbeitgeber','mutter.krankenkasse','partner.vollname','partner.geburtsdatum','partner.steuerId','partner.erwerb','partner.arbeitgeber','adresse.einzeilig','haushalt.familienstand','kind.vollname','kind.geburtsdatum','kind.et','plan.egMutter','plan.egPartner','mutterschutz.ende','bank.kontoinhaber','bank.ibanFormat','bank.bic','mutter.telefon','mutter.email']},
+  {id:'ez-mutter', title:'Elternzeit Mutter (Brief an Arbeitgeber)', where:'Arbeitgeber · Schriftform: ausdrucken und eigenhändig unterschreiben, E-Mail oder Fax reichen nicht',
+   docs:['Fristen: 7 Wochen vor Beginn (Elternzeit bis zum 3. Geburtstag), 13 Wochen vor Beginn (zwischen 3. und 8. Geburtstag)','Die Mutterschutzzeit nach der Geburt wird auf die Elternzeit angerechnet','Zustellung nachweisbar: persönlich gegen Empfangsbestätigung oder Einwurf-Einschreiben'],
+   fields:['mutter.vollname','mutter.personalnummer','mutter.arbeitgeber','kind.vollname','kind.geburtOderEt','plan.ezMutterVon','plan.ezMutterBis'], letter:'ez-mutter'},
+  {id:'ez-partner', title:'Elternzeit Partner:in (Brief an Arbeitgeber)', where:'Arbeitgeber der Partnerin / des Partners · Schriftform mit Unterschrift',
+   docs:['Frist: 7 Wochen vor Beginn','Startet die Elternzeit ab Geburt, rechtzeitig vor dem ET anmelden und auf das tatsächliche Geburtsdatum beziehen'],
+   fields:['partner.vollname','partner.personalnummer','partner.arbeitgeber','kind.vollname','kind.geburtOderEt','plan.ezPartnerVon','plan.ezPartnerBis'], letter:'ez-partner', needsPartner:true},
+  {id:'kindergeld', title:'Kindergeld', where:'Familienkasse der Bundesagentur für Arbeit · online oder mit Formularen KG1 + Anlage Kind (beide ausfüllbar als PDF, siehe Tab 4)',
+   docs:['Steuer-ID des Kindes und des antragstellenden Elternteils','ggf. Geburtsbescheinigung „für Kindergeld“ vom Standesamt (die Familienkasse sagt dir, ob sie nötig ist)','Unterschrift; im gemeinsamen Haushalt ggf. Zustimmung des anderen Elternteils, wer das Kindergeld bekommt'],
+   tip:'Rückwirkend nur 6 Monate. Ein Antrag pro Familie: am besten der Elternteil, der das Kindergeld bekommen soll.',
+   fields:['mutter.vollname','mutter.geburtsname','mutter.geburtsdatum','mutter.geburtsort','mutter.staatsangehoerigkeit','mutter.steuerId','partner.vollname','partner.geburtsdatum','partner.steuerId','adresse.einzeilig','haushalt.familienstand','haushalt.heiratsdatum','kind.vornamen','kind.nachname','kind.geburtsdatum','kind.geschlecht','kind.steuerId','haushalt.weitereKinder','bank.kontoinhaber','bank.ibanFormat','bank.bic','bank.bank','mutter.telefon']},
+  {id:'kita', title:'Kita- / Tagespflege-Anmeldung', where:'Je nach Stadt: zentrales Online-Portal, Jugendamt oder direkt bei der Kita',
+   docs:['Geburtsurkunde des Kindes','ggf. Arbeitgeber- oder Ausbildungsnachweise der Eltern (für Vergabe-Kriterien)','Masernschutz-Nachweis (Impfpass) spätestens bei Aufnahme'],
+   fields:['kind.vollname','kind.geburtsdatum','plan.kitaAb','plan.kitaStunden','mutter.vollname','mutter.erwerb','mutter.wochenstunden','mutter.telefon','mutter.email','partner.vollname','partner.erwerb','partner.wochenstunden','partner.telefon','adresse.einzeilig','haushalt.alleinerziehend']},
+  {id:'datenblatt', title:'Datenblatt zum Ausdrucken', where:'Für Klinik, Hebamme, Standesamt-Termin oder Papierformulare',
+   docs:[], fields:null, letter:'datenblatt'},
+];
+
+function senderBlock(who){
+  const p = P[who];
+  return [join(' ',p.vorname,p.nachname), join(' ',P.adresse.strasse,P.adresse.hausnummer), P.adresse.adresszusatz, join(' ',P.adresse.plz,P.adresse.ort), p.telefon, p.email].filter(Boolean).join('\n');
+}
+function recipientBlock(who){ return [P[who].arbeitgeber||'[Arbeitgeber]', 'Personalabteilung', P[who].arbeitgeberAnschrift||'[Anschrift Arbeitgeber]'].join('\n'); }
+function ph(v,placeholder){ return v || '['+placeholder+']'; }
+function dateLine(){ return join(', ',P.adresse.ort,fmtDate(today())); }
+
+const LETTERS = {
+  'mitteilung':()=>{
+    const m=P.mutter; const ms=mutterschutz(P);
+    return `${senderBlock('mutter')}
+
+${recipientBlock('mutter')}
+
+${dateLine()}
+
+Mitteilung meiner Schwangerschaft${m.personalnummer?'\nPersonalnummer: '+m.personalnummer:''}
+
+Sehr geehrte Damen und Herren,
+
+hiermit teile ich Ihnen gemäß § 15 Mutterschutzgesetz (MuSchG) mit, dass ich schwanger bin. Der voraussichtliche Entbindungstermin ist der ${ph(fmtDate(P.kind.et),'Entbindungstermin')}. Die Schutzfrist vor der Entbindung beginnt damit voraussichtlich am ${ph(fmtDate(ms.beginn),'Datum')}.
+
+Eine ärztliche Bescheinigung reiche ich Ihnen auf Wunsch gerne nach.
+
+Ich bitte Sie, die zuständige Aufsichtsbehörde gemäß § 27 MuSchG zu benachrichtigen und mir das Ergebnis der Gefährdungsbeurteilung für meinen Arbeitsplatz sowie die erforderlichen Schutzmaßnahmen (§§ 10, 14 MuSchG) mitzuteilen.
+
+Ich bitte Sie, diese Information vertraulich zu behandeln und nur an die Personen weiterzugeben, die sie für ihre Aufgaben benötigen.
+
+Mit freundlichen Grüßen
+
+
+
+_______________________________
+${join(' ',m.vorname,m.nachname)}`;
+  },
+  'ez-mutter':()=>elternzeitLetter('mutter', P.plan.ezMutterVon || toIso(mutterschutz(P).ende && addDays(mutterschutz(P).ende,1)), P.plan.ezMutterBis, true),
+  'ez-partner':()=>elternzeitLetter('partner', P.plan.ezPartnerVon || toIso(birthOrEt()), P.plan.ezPartnerBis, false),
+  'datenblatt':()=>{
+    const out=['DATENBLATT FAMILIE · Stand '+fmtDate(today()),''];
+    for(const s of SCHEMA){
+      if(s.id==='partner' && !hasPartner()) continue;
+      const lines = s.fields.filter(f=>f.k!=='vorhanden').map(f=>[f.l, val(s.id+'.'+f.k)]).filter(([,v])=>v && v!=='nein');
+      if(!lines.length) continue;
+      out.push(s.title.toUpperCase()); for(const [l,v] of lines) out.push('  '+l.padEnd(42,' ')+' '+v.replace(/\n/g,'\n'+' '.repeat(45))); out.push('');
+    }
+    return out.join('\n');
+  },
+};
+function elternzeitLetter(who, von, bis, isMutter){
+  const p=P[who]; const b=birth();
+  const kindName = join(' ',P.kind.vornamen,P.kind.nachname);
+  const kindTxt = b ? `unseres Kindes ${ph(kindName,'Name des Kindes')}, geboren am ${fmtDate(b)}`
+                    : `unseres Kindes (voraussichtlicher Entbindungstermin: ${ph(fmtDate(P.kind.et),'ET')})`;
+  return `${senderBlock(who)}
+
+${recipientBlock(who)}
+
+${dateLine()}
+
+Anmeldung von Elternzeit gemäß § 16 BEEG${p.personalnummer?'\nPersonalnummer: '+p.personalnummer:''}
+
+Sehr geehrte Damen und Herren,
+
+hiermit nehme ich gemäß § 16 Abs. 1 des Bundeselterngeld- und Elternzeitgesetzes (BEEG) Elternzeit zur Betreuung ${kindTxt} in Anspruch, und zwar
+
+für den Zeitraum vom ${ph(fmtDate(von),'Beginn')} bis einschließlich ${ph(fmtDate(bis),'Ende')}.
+${isMutter?'\nDie Elternzeit soll sich unmittelbar an die Mutterschutzfrist nach der Geburt anschließen.\n':''}
+Innerhalb von zwei Jahren ab Beginn der Elternzeit nehme ich über den genannten Zeitraum hinaus keine weitere Elternzeit in Anspruch. Die Möglichkeit, weitere Elternzeit bis zum 8. Geburtstag des Kindes zu nehmen, behalte ich mir vor.
+${b?'':'\nDie Geburtsurkunde reiche ich nach der Geburt unverzüglich nach. Verschiebt sich der Geburtstermin, soll die Elternzeit ab dem tatsächlichen Geburtstag gelten.\n'}
+Ich bitte um eine schriftliche Bestätigung der Elternzeit (§ 16 Abs. 1 BEEG).
+
+Mit freundlichen Grüßen
+
+
+
+_______________________________
+${join(' ',p.vorname,p.nachname)}`;
+}
+
+function renderProcs(){
+  const root=$('#procs'); const open = new Set($$('#procs details[open]').map(d=>d.id)); root.innerHTML='';
+  for(const pr of PROCS){
+    if(pr.needsPartner && !hasPartner()) continue;
+    const body = h('div',{class:'body'});
+    body.append(h('div',{class:'where hint'},'📍 ',pr.where));
+    if(pr.tip) body.append(h('div',{class:'note'},pr.tip));
+    if(pr.docs.length) body.append(h('div',{style:'margin-top:10px;font-weight:600;font-size:14px'},'Das brauchst du'), h('ul',{class:'docs'}, pr.docs.map(d=>h('li',{},d))));
+    let filled=0, total=0;
+    if(pr.fields){
+      const tb = h('tbody');
+      const fields = pr.fields.filter(k=>hasPartner() || !k.startsWith('partner.'));
+      for(const k of fields){
+        const v = val(k); total++; if(v) filled++;
+        tb.append(h('tr',{}, h('td',{},KEY_INFO[k]?.label||k), h('td',{class:'v'+(v?'':' empty')}, v||'fehlt noch'),
+          h('td',{}, v?h('button',{class:'btn small',onclick:()=>copy(v),'aria-label':'kopieren: '+(KEY_INFO[k]?.label||k)},'Kopieren'):null)));
+      }
+      body.append(h('table',{class:'kv'},tb));
+      body.append(h('div',{class:'row',style:'margin-top:10px'},
+        h('button',{class:'btn small',onclick:()=>copy(fields.map(k=>(KEY_INFO[k]?.label||k)+': '+val(k)).join('\n'))},'Alle Werte als Text kopieren')));
+    }
+    if(pr.letter){
+      const ta = h('textarea',{class:'letter','aria-label':'Brieftext, bearbeitbar'}); ta.value = LETTERS[pr.letter]();
+      const fname = pr.id+'_'+toIso(today())+'.txt';
+      body.append(h('div',{style:'margin-top:12px;font-weight:600;font-size:14px'}, pr.letter==='datenblatt'?'Vorschau':'Fertiger Brief (du kannst ihn hier noch anpassen)'), ta,
+        h('div',{class:'row',style:'margin-top:8px'},
+          h('button',{class:'btn primary',onclick:()=>printText(ta.value)},'Drucken / als PDF speichern'),
+          h('button',{class:'btn',onclick:()=>copy(ta.value)},'Text kopieren'),
+          navigator.share ? h('button',{class:'btn',onclick:()=>navigator.share({title:pr.title, text:ta.value}).catch(()=>{})},'Teilen …') : null,
+          h('button',{class:'btn',onclick:()=>download(fname, ta.value,'text/plain;charset=utf-8')},'Als .txt speichern'),
+          h('button',{class:'btn',onclick:()=>{ta.value=LETTERS[pr.letter](); toast('Neu erstellt');}},'Neu aus Daten erzeugen')));
+      if(/\[[^\]]+\]/.test(ta.value)) body.append(h('p',{class:'hint'},'Platzhalter in [eckigen Klammern] fehlen noch in deinen Daten.'));
+    }
+    const prog = pr.fields ? h('span',{class:'prog', title:filled+' von '+total+' Angaben vorhanden'}, filled+' / '+total, h('span',{class:'mob-hide'},' Angaben vorhanden')) : null;
+    root.append(h('details',{class:'sec',id:'proc-'+pr.id, open:open.has('proc-'+pr.id)||null}, h('summary',{},pr.title,prog), body));
+  }
+}
+function printText(t){ $('#printArea').textContent=t; window.print(); }
+
+/* =========================================================
+   Tab 4: PDF ausfüllen
+   ========================================================= */
+const RULES = [
+  // [Regex auf normalisiertem Namen, Ziel ('@' = Person aus Kontext), optional Bedingung]
+  [/vorundzuname|vorundnachname|vornameundnachname|vornameundname|vornamenundname|vornamename$/, '@.vollname'],
+  [/namevorname|nachnamevorname|familiennamevorname|zunamevorname|namevornamen/, '@.nameKomma'],
+  [/ortdatum|ortunddatum/, 'heute.ortDatum'],
+  [/strasseundhausnummer|strassehausnummer|strassehausnr|strassenr|strasseundnr/, 'adresse.strasseHnr'],
+  [/plzort|plzundort|postleitzahlort|postleitzahlundort|postleitzahlundwohnort|plzwohnort/, 'adresse.plzOrt'],
+  [/iban/, 'bank.iban'],
+  [/bic|swift/, 'bank.bic'],
+  [/kontoinhaber/, 'bank.kontoinhaber'],
+  [/kreditinstitut|geldinstitut|bankname|namederbank/, 'bank.bank'],
+  [/steuerid|identifikationsnummer|steuerlicheid|^idnr|idnr$/, '@.steuerId'],
+  [/krankenversichertennummer|versichertennummer|kvnr/, '@.kvNummer'],
+  [/rentenversicherungsnummer|sozialversicherungsnummer|svnr|svnummer|rvnr|versicherungsnummer/, '@.svNummer'],
+  [/krankenkasse|krankenversicherung/, '@.krankenkasse'],
+  [/personalnummer|personalnr/, '@.personalnummer'],
+  [/arbeitgeber.*(anschrift|adresse)|(anschrift|adresse).*arbeitgeber/, '@.arbeitgeberAnschrift'],
+  [/arbeitgeber/, '@.arbeitgeber'],
+  [/anschrift|adresse|wohnsitz/, 'adresse.einzeilig'],
+  [/geburtsname/, '@.geburtsname'],
+  [/geburtsdatum|geborenam|gebdatum|geburtstag|tagdergeburt|datumdergeburt/, '@.geburtsdatum'],
+  [/geburtsort|geborenin|ortdergeburt/, '@.geburtsort'],
+  [/staatsangehoerigkeit|nationalitaet/, '@.staatsangehoerigkeit'],
+  [/entbindungstermin|entbindungstag|errechnet|voraussichtlich/, 'kind.et'],
+  [/heiratsdatum|eheschliessung|tagderheirat|verheiratetseit/, 'haushalt.heiratsdatum'],
+  [/familienstand/, 'haushalt.familienstand'],
+  [/geschlecht/, '@.geschlecht'],
+  [/vorname/, '@.vorname'],
+  [/familienname|nachname|zuname/, '@.nachname'],
+  [/telefon|rufnummer|mobil|handy|^tel|tel$/, '@.telefon'],
+  [/email|mail/, '@.email'],
+  [/hausnummer|hausnr/, 'adresse.hausnummer'],
+  [/strasse/, 'adresse.strasse'],
+  [/postleitzahl|^plz|plz$/, 'adresse.plz'],
+  [/wohnort|^ort$|ort$/, 'adresse.ort'],
+  [/unterschrift|signatur/, ''],
+  [/^datum$|datum$/, 'heute.datum'],
+  [/^name$|name$/, '@.nachname'],
+];
+const KIND_MAP = {vorname:'vornamen', vollname:'vollname', nachname:'nachname', geburtsdatum:'geburtsdatum', geburtsort:'geburtsort', geschlecht:'geschlecht', steuerId:'steuerId'};
+
+function shortName(n){ return String(n).replace(/\[\d+\]/g,'').split('.').filter(s=>!/^(topmostsubform|form\d*|page\d+|seite\d+|subform\d*)$/i.test(s)).slice(-2).join(' '); }
+function contextOf(s, applicant){
+  if(/kind|kindes|child/.test(s) && !/kindergeldberechtigt|kindergeldnummer/.test(s)) return 'kind';
+  if(/partner|ehegatte|ehemann|ehefrau|ehepartner|lebenspartner|vater|andereselternteil|anderenelternteil|andererelternteil|elternteil2|zweiterelternteil/.test(s)) return applicant==='partner'?'mutter':'partner';
+  if(/mutter/.test(s)) return 'mutter';
+  return applicant;
+}
+function guessKey(name, tip, applicant){
+  for(const raw of [shortName(name), tip||'']){
+    const s = norm(raw); if(!s) continue;
+    if(/^(textfeld|text|feld|field|kontrollk|checkbox|optionsfeld|kk|tf)\d*$/.test(s)) continue;
+    for(const [re,target] of RULES){
+      if(!re.test(s)) continue;
+      if(target==='') return '';
+      if(!target.startsWith('@')) return target;
+      const ctx = contextOf(norm(name+' '+(tip||'')), applicant); const attr = target.slice(2);
+      if(ctx==='kind'){ if(KIND_MAP[attr]) return 'kind.'+KIND_MAP[attr]; continue; }
+      const k = ctx+'.'+attr; if(KEY_INFO[k]) return k;
+    }
+  }
+  return '';
+}
+function fingerprint(names){ let x=5381; for(const ch of names.slice().sort().join('|')) x=((x<<5)+x+ch.charCodeAt(0))>>>0; return x.toString(36); }
+
+let PDFSTATE = null; // {bytes, filename, rows:[{name,tip,kind,key,free,checked,opts,src}], fp}
+
+async function handlePdf(file){
+  const out=$('#pdfResult'); out.innerHTML='';
+  if(!window.PDFLib){ out.append(h('div',{class:'note warn'},'PDF-Bibliothek nicht geladen.')); return; }
+  const {PDFDocument, PDFTextField, PDFCheckBox, PDFDropdown, PDFRadioGroup, PDFOptionList, PDFName} = PDFLib;
+  let bytes, doc;
+  try{
+    bytes = new Uint8Array(await file.arrayBuffer());
+    doc = await PDFDocument.load(bytes,{ignoreEncryption:true});
+  }catch(e){ out.append(h('div',{class:'note warn'},'Das PDF konnte nicht gelesen werden: '+e.message)); return; }
+  let fields=[]; try{ fields = doc.getForm().getFields(); }catch(e){}
+  const hasXfa = !!doc.catalog.lookup(PDFName.of('AcroForm'))?.lookup?.(PDFName.of('XFA'));
+  if(!fields.length){
+    out.append(h('div',{class:'card'}, h('h3',{},'Keine ausfüllbaren Felder gefunden'),
+      h('p',{},'Dieses PDF hat keine Formularfelder (z. B. ein Scan oder ein reines XFA-Formular). Nutze dafür die Werteliste unter „Anträge & Briefe“ zum Abtippen, oder suche beim Amt nach der „ausfüllbaren“ PDF-Version.')));
+    return;
+  }
+  const applicant = $('#applicant').value;
+  const names = fields.map(f=>f.getName());
+  const fp = fingerprint(names);
+  let saved = {}; try{ saved = JSON.parse(load('fh.map.'+fp)||'{}'); }catch(e){}
+  const rows = [];
+  for(const f of fields){
+    const name=f.getName(); let tip='';
+    try{ const t=f.acroField.dict.lookup(PDFName.of('TU')); if(t && t.decodeText) tip=t.decodeText(); }catch(e){}
+    let kind='text', opts=null;
+    if(f instanceof PDFTextField) kind='text';
+    else if(f instanceof PDFCheckBox) kind='check';
+    else if(f instanceof PDFDropdown || f instanceof PDFOptionList){ kind='choice'; try{opts=f.getOptions();}catch(e){opts=[];} }
+    else if(f instanceof PDFRadioGroup){ kind='radio'; try{opts=f.getOptions();}catch(e){opts=[];} }
+    else kind='other';
+    let readOnly=false; try{ readOnly=f.isReadOnly(); }catch(e){}
+    const row = {name, tip, kind, opts, readOnly, key:'', free:'', checked:false, choice:'', src:''};
+    const sv = saved[name];
+    if(sv){ Object.assign(row, sv); row.src='gemerkt'; }
+    else if(kind==='text'){ row.key = guessKey(name, tip, applicant); if(row.key) row.src='auto'; }
+    rows.push(row);
+  }
+  PDFSTATE = {bytes, filename:file.name, rows, fp, hasXfa};
+  renderPdfMapping();
+}
+function keySelect(row){
+  const sel = h('select',{'aria-label':'Datenfeld für '+row.name});
+  sel.append(h('option',{value:''},'– leer lassen –'), h('option',{value:'__free', selected:row.key==='__free'},'✎ eigener Text …'));
+  const groups={}; for(const k of ALL_KEYS){ (groups[k.group] ||= []).push(k); }
+  for(const [g,ks] of Object.entries(groups)){ const og=h('optgroup',{label:g}); for(const k of ks) og.append(h('option',{value:k.key, selected:k.key===row.key}, k.label)); sel.append(og); }
+  return sel;
+}
+function rowPreview(row){ return row.key==='__free' ? row.free : row.key ? val(row.key) : ''; }
+function renderPdfMapping(){
+  const out=$('#pdfResult'); out.innerHTML=''; const S=PDFSTATE; if(!S) return;
+  const textRows = S.rows.filter(r=>r.kind==='text');
+  const matched = textRows.filter(r=>r.key && rowPreview(r)).length;
+  const tb=h('tbody');
+  S.rows.forEach((r,i)=>{
+    if(r.kind==='other') return;
+    const fnCell = h('td',{class:'fn'}, shortName(r.name)||r.name, r.tip?h('small',{},r.tip):null, r.readOnly?h('small',{},'(schreibgeschützt)'):null);
+    let ctl, prev;
+    if(r.kind==='text'){
+      const sel = keySelect(r); const free = h('input',{value:r.free,placeholder:'eigener Text',style:r.key==='__free'?'margin-top:4px':'display:none;margin-top:4px'});
+      prev = h('td',{class:'preview'}, rowPreview(r));
+      sel.onchange=()=>{ r.key=sel.value; r.src='manuell'; free.style.display=r.key==='__free'?'':'none'; prev.textContent=rowPreview(r); srcEl.textContent='manuell'; srcEl.className='src'; };
+      free.oninput=()=>{ r.free=free.value; prev.textContent=r.free; };
+      ctl = h('td',{}, sel, free);
+    } else if(r.kind==='check'){
+      const cb = h('input',{type:'checkbox', checked:r.checked, onchange:e=>{r.checked=e.target.checked; r.src='manuell';}});
+      ctl = h('td',{}, h('label',{class:'cb',style:'padding:0'}, cb, 'ankreuzen')); prev=h('td',{class:'preview'},'Kästchen');
+    } else {
+      const sel = h('select',{}, h('option',{value:''},'– nichts –'), (r.opts||[]).map(o=>h('option',{value:o, selected:o===r.choice},o)));
+      sel.onchange=()=>{ r.choice=sel.value; r.src='manuell'; };
+      ctl = h('td',{}, sel); prev=h('td',{class:'preview'}, r.kind==='radio'?'Auswahl (Radio)':'Auswahl');
+    }
+    const srcEl = h('span',{class:'src '+(r.src==='auto'?'auto':r.src==='KI'?'ki':'')}, r.src||'');
+    tb.append(h('tr',{}, fnCell, ctl, prev, h('td',{},srcEl)));
+  });
+  out.append(h('div',{class:'card'},
+    h('div',{class:'proc-head'}, h('h3',{},S.filename), h('span',{class:'where'}, S.rows.length+' Felder · '+matched+' von '+textRows.length+' Textfeldern automatisch befüllt')),
+    S.hasXfa?h('div',{class:'note warn'},'Dieses PDF enthält zusätzlich ein XFA-Formular. Beim Speichern wird der XFA-Teil entfernt, damit die eingetragenen Werte in allen PDF-Programmen sichtbar sind.'):null,
+    h('p',{class:'hint'},'Prüfe die Zuordnung, ändere sie bei Bedarf und setze Kreuzchen von Hand. Deine Zuordnung wird für dieses Formular gemerkt (ohne deine Werte).'),
+    h('div',{class:'row',style:'margin:10px 0'},
+      h('button',{class:'btn primary',onclick:fillAndDownload},'Ausfüllen & PDF herunterladen'),
+      canShareFiles() ? h('button',{class:'btn',onclick:fillAndShare},'Ausfüllen & teilen …') : null,
+      h('button',{class:'btn',onclick:fillAndPreview},'Vorschau öffnen'),
+      h('button',{class:'btn',onclick:kiSuggest},'Lokale KI fragen'),
+      h('label',{class:'cb',style:'padding:0'}, h('input',{type:'checkbox',id:'flatten'}), 'Felder fixieren (nicht mehr änderbar)')),
+    h('div',{style:'overflow-x:auto'}, h('table',{class:'map'}, h('thead',{},h('tr',{},h('th',{},'Feld im PDF'),h('th',{},'Deine Daten'),h('th',{},'Wird eingetragen'),h('th',{},''))), tb))
+  ));
+}
+async function buildFilledPdf(){
+  const S=PDFSTATE; const {PDFDocument, PDFTextField, PDFCheckBox, PDFDropdown, PDFRadioGroup, PDFOptionList} = PDFLib;
+  const doc = await PDFDocument.load(S.bytes,{ignoreEncryption:true}); const form = doc.getForm();
+  if(S.hasXfa && form.deleteXFA) { try{ form.deleteXFA(); }catch(e){} }
+  const problems=[]; const mem={};
+  for(const r of S.rows){
+    let f; try{ f=form.getField(r.name); }catch(e){ continue; }
+    try{
+      if(r.kind==='text' && f instanceof PDFTextField){
+        let v = rowPreview(r); if(!v) continue;
+        const max = f.getMaxLength(); if(max && v.replace(/\s/g,'').length<=max && v.length>max) v=v.replace(/\s/g,''); if(max && v.length>max){ problems.push(shortName(r.name)+' (gekürzt auf '+max+' Zeichen)'); v=v.slice(0,max); }
+        if(v.includes('\n') && !f.isMultiline()) v=v.replace(/\n+/g,', ');
+        f.setText(v);
+      } else if(r.kind==='check' && f instanceof PDFCheckBox){ r.checked ? f.check() : f.uncheck(); }
+      else if(r.kind==='choice' && (f instanceof PDFDropdown || f instanceof PDFOptionList) && r.choice){ f.select(r.choice); }
+      else if(r.kind==='radio' && f instanceof PDFRadioGroup && r.choice){ f.select(r.choice); }
+    }catch(e){ problems.push(shortName(r.name)+': '+e.message); }
+    if(r.src==='manuell' || r.src==='gemerkt' || r.src==='KI') mem[r.name]={key:r.key, free:r.key==='__free'?r.free:'', checked:r.checked, choice:r.choice};
+  }
+  if($('#flatten')?.checked){ try{ form.flatten(); }catch(e){ problems.push('Fixieren nicht möglich: '+e.message); } }
+  // nur die Zuordnung merken, keine Werte (freie Texte ausgenommen, da vom Nutzer selbst eingegeben)
+  store('fh.map.'+S.fp, JSON.stringify(mem));
+  let out;
+  try{ out = await doc.save(); }
+  catch(e){
+    // z. B. Zeichen, die die Standardschrift nicht kann: ohne Erscheinungsbild-Update speichern
+    out = await doc.save({updateFieldAppearances:false}); problems.push('Einige Zeichen konnten nicht dargestellt werden; die Werte sind trotzdem gespeichert.');
+  }
+  if(problems.length) toast('Hinweis: '+problems.slice(0,2).join(' · '));
+  return new Blob([out],{type:'application/pdf'});
+}
+async function fillAndDownload(){
+  try{ const blob = await buildFilledPdf(); download(PDFSTATE.filename.replace(/\.pdf$/i,'')+'_ausgefuellt.pdf', blob); }
+  catch(e){ toast('Fehler: '+e.message); }
+}
+function canShareFiles(){
+  try{ return !!(navigator.canShare && navigator.canShare({files:[new File([new Uint8Array(1)],'t.pdf',{type:'application/pdf'})]})); }catch(e){ return false; }
+}
+async function fillAndShare(){
+  try{
+    const blob = await buildFilledPdf(); const name = PDFSTATE.filename.replace(/\.pdf$/i,'')+'_ausgefuellt.pdf';
+    const file = new File([blob], name, {type:'application/pdf'});
+    try{ await navigator.share({files:[file], title:name}); }
+    catch(e){ if(e.name!=='AbortError') download(name, blob); }
+  }catch(e){ toast('Fehler: '+e.message); }
+}
+async function fillAndPreview(){
+  try{ const blob = await buildFilledPdf(); const url=URL.createObjectURL(blob); window.open(url,'_blank'); setTimeout(()=>URL.revokeObjectURL(url),60000); }
+  catch(e){ toast('Fehler: '+e.message); }
+}
+async function kiSuggest(){
+  const S=PDFSTATE; if(!S) return;
+  const url=$('#kiUrl').value.replace(/\/+$/,''); const model=$('#kiModel').value.trim();
+  store('fh.ki', JSON.stringify({url, model}));
+  if(!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url)){ toast('Aus Datenschutzgründen nur lokale Adressen (localhost) erlaubt.'); return; }
+  const targets = S.rows.filter(r=>r.kind==='text' && r.src!=='manuell' && r.src!=='gemerkt');
+  if(!targets.length){ toast('Alle Felder sind schon manuell zugeordnet.'); return; }
+  const fieldList = targets.map((r,i)=>({id:i, name:shortName(r.name)||r.name, beschreibung:r.tip||''}));
+  const keyList = ALL_KEYS.filter(k=>k.t!=='checkbox').map(k=>({key:k.key, bedeutung:k.label}));
+  const prompt = `Du ordnest Felder eines deutschen Behördenformulars (rund um Schwangerschaft, Geburt, Elterngeld, Kindergeld) Datenfeldern zu.
+Antragsteller:in in diesem Formular: ${$('#applicant').value==='mutter'?'die Mutter':'der Partner / die Partnerin'}. Felder ohne Personenbezug beziehen sich auf die antragstellende Person; Felder zum "Kind" auf das Kind; "Ehegatte"/"anderer Elternteil" auf die jeweils andere Person.
+Formularfelder:
+${JSON.stringify(fieldList)}
+Verfügbare Datenfelder:
+${JSON.stringify(keyList)}
+Antworte nur mit JSON: {"zuordnung":{"<id>":"<key>"}}. Lass Felder weg, die du nicht sicher zuordnen kannst (Unterschrift, Ankreuz-Fragen, Beträge, Aktenzeichen).`;
+  toast('Frage lokales Modell …');
+  try{
+    const res = await fetch(url+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model, stream:false, format:'json', options:{temperature:0}, messages:[{role:'user',content:prompt}]})});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data = await res.json(); const txt = data?.message?.content || data?.response || '';
+    const obj = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}')+1)); const z = obj.zuordnung || obj;
+    let n=0;
+    for(const [id,key] of Object.entries(z)){ const r=targets[+id]; if(r && KEY_INFO[key]){ if(r.key!==key){ r.key=key; r.src='KI'; n++; } } }
+    renderPdfMapping(); toast(n ? n+' Zuordnungen von der KI übernommen, bitte prüfen' : 'Keine neuen Vorschläge');
+  }catch(e){
+    toast('Lokale KI nicht erreichbar: '+e.message); $('#kiBox').open=true;
+  }
+}
+
+/* =========================================================
+   Import / Export
+   ========================================================= */
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = u8 => btoa(String.fromCharCode(...u8));
+const unb64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+async function deriveKey(pw, salt){
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:600000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function doExport(){
+  const pw = $('#expPw').value; const data = JSON.stringify({format:'familien-formularhelfer', version:1, daten:P}, null, 2);
+  const stamp = toIso(today());
+  if(!pw){ download('familiendaten_'+stamp+'.json', data, 'application/json'); return; }
+  if(!crypto?.subtle){ toast('Verschlüsselung in diesem Browser nicht verfügbar'); return; }
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, await deriveKey(pw,salt), enc.encode(data)));
+  download('familiendaten_'+stamp+'_verschluesselt.json', JSON.stringify({format:'familien-formularhelfer-enc', version:1, kdf:'PBKDF2-SHA256-600000', salt:b64(salt), iv:b64(iv), data:b64(ct)}), 'application/json');
+  toast('Verschlüsselt gespeichert');
+}
+function templateText(){
+  const lines=['# Vorlage Familien-Formularhelfer','# Zeilen im Format  schluessel: wert   ausfüllen, Datum als TT.MM.JJJJ, Ankreuzfelder als ja/nein',''];
+  for(const s of SCHEMA){ lines.push('# '+s.title); for(const f of s.fields) lines.push(s.id+'.'+f.k+': '); lines.push(''); }
+  return lines.join('\n');
+}
+function parseLooseDate(v){
+  const m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(v.trim()); if(m) return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  return v.trim();
+}
+async function importText(txt, pw){
+  txt = txt.trim(); if(!txt) throw new Error('leer');
+  let obj=null;
+  if(txt.startsWith('{')){
+    obj = JSON.parse(txt);
+    if(obj.format==='familien-formularhelfer-enc'){
+      if(!pw) throw new Error('Diese Datei ist verschlüsselt, bitte Passwort eingeben.');
+      try{
+        const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(obj.iv)}, await deriveKey(pw, unb64(obj.salt)), unb64(obj.data));
+        obj = JSON.parse(dec.decode(pt));
+      }catch(e){ throw new Error('Passwort falsch oder Datei beschädigt.'); }
+    }
+    if(obj.format==='familien-formularhelfer') obj = obj.daten;
+    // flache Schlüssel "mutter.vorname" erlauben
+    const nested={};
+    for(const [k,v] of Object.entries(obj)){ if(k.includes('.')){ const [a,b]=k.split('.'); (nested[a] ||= {})[b]=v; } else nested[k]=v; }
+    obj = nested;
+  } else {
+    obj={};
+    for(const line of txt.split(/\r?\n/)){
+      if(/^\s*#/.test(line)) continue; const m=/^\s*([a-zA-Z]+)\.([a-zA-Z]+)\s*[:=]\s*(.*)$/.exec(line); if(!m) continue;
+      if(!m[3].trim()) continue; (obj[m[1]] ||= {})[m[2]] = m[3].trim();
+    }
+  }
+  // Typen angleichen, Unbekanntes ignorieren
+  const clean={}; let n=0;
+  for(const s of SCHEMA){ if(!obj[s.id]) continue; clean[s.id]={};
+    for(const f of s.fields){ let v=obj[s.id][f.k]; if(v===undefined) continue;
+      if(f.t==='checkbox') v = v===true || /^(ja|yes|true|1|x)$/i.test(String(v));
+      else if(f.t==='date') v = parseLooseDate(String(v));
+      else v = String(v);
+      clean[s.id][f.k]=v; n++; }
+  }
+  if(obj._status) clean._status=obj._status;
+  if(!n) throw new Error('Keine bekannten Felder gefunden.');
+  if(!$('#impMerge').checked) P = emptyProfile();
+  deepMerge(P, clean); save(); renderAll(); toast(n+' Angaben übernommen');
+}
+
+/* =========================================================
+   Navigation & Start
+   ========================================================= */
+function showTab(id){
+  $$('nav button').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===id));
+  $$('section.tab').forEach(s=>s.classList.toggle('active', s.id==='tab-'+id));
+  if(id==='fristen') renderTimeline(); if(id==='antraege') renderProcs();
+  window.scrollTo({top:0});
+}
+function refreshDerivedViews(){ if($('#tab-fristen').classList.contains('active')) renderTimeline(); if($('#tab-antraege').classList.contains('active')) renderProcs(); }
+function renderAll(){ renderProfile(); renderTimeline(); renderProcs(); if(PDFSTATE) renderPdfMapping(); }
+
+function init(){
+  $$('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  $('#profileForm').addEventListener('input', onProfileInput);
+  $('#profileForm').addEventListener('change', onProfileInput);
+  const th = load('fh.theme')||''; $('#theme').value=th; if(th) document.documentElement.dataset.theme=th;
+  $('#theme').onchange=e=>{ const v=e.target.value; if(v) document.documentElement.dataset.theme=v; else delete document.documentElement.dataset.theme; store('fh.theme',v||null); };
+  // PDF
+  const drop=$('#drop'), fi=$('#pdfFile');
+  drop.onclick=()=>fi.click(); drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fi.click(); } };
+  fi.onchange=()=>{ if(fi.files[0]) handlePdf(fi.files[0]); fi.value=''; };
+  drop.ondragover=e=>{ e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave=()=>drop.classList.remove('over');
+  drop.ondrop=e=>{ e.preventDefault(); drop.classList.remove('over'); const f=e.dataTransfer.files[0]; if(f) handlePdf(f); };
+  $('#applicant').onchange=()=>{ if(PDFSTATE){ for(const r of PDFSTATE.rows) if(r.kind==='text' && (r.src==='auto'||r.src==='')){ r.key=guessKey(r.name,r.tip,$('#applicant').value); r.src=r.key?'auto':''; } renderPdfMapping(); } };
+  try{ const ki=JSON.parse(load('fh.ki')||'null'); if(ki){ $('#kiUrl').value=ki.url; $('#kiModel').value=ki.model; } }catch(e){}
+  // Daten
+  $('#btnExport').onclick=()=>doExport().catch(e=>toast('Fehler: '+e.message));
+  $('#btnTemplate').onclick=()=>download('vorlage_familiendaten.txt', templateText(), 'text/plain;charset=utf-8');
+  $('#impFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ await importText(await f.text(), $('#impPw').value); }catch(err){ toast(err.message); } e.target.value=''; };
+  $('#btnImportText').onclick=async()=>{ try{ await importText($('#impText').value, $('#impPw').value); $('#impText').value=''; }catch(err){ toast('Import fehlgeschlagen: '+err.message); } };
+  $('#persist').checked=persist;
+  $('#persist').onchange=e=>{ persist=e.target.checked; store('fh.persist', persist?'1':'0'); if(persist) save(); else store('fh.profile',null); toast(persist?'Wird auf diesem Gerät gespeichert':'Wird nicht mehr gespeichert'); };
+  $('#btnWipe').onclick=()=>{
+    if(!confirm('Wirklich alle Daten, Haken und gemerkten Formular-Zuordnungen auf diesem Gerät löschen?')) return;
+    try{ Object.keys(localStorage).filter(k=>k.startsWith('fh.')&&k!=='fh.theme').forEach(k=>localStorage.removeItem(k)); }catch(e){}
+    P=emptyProfile(); PDFSTATE=null; $('#pdfResult').innerHTML=''; renderAll(); toast('Gelöscht');
+  };
+  renderAll();
+  initPwa();
+}
+
+/* =========================================================
+   Installierbare App (PWA): Offline-Cache, Installation, Updates
+   ========================================================= */
+let deferredInstall = null;
+function initPwa(){
+  const web = location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1';
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const state = $('#installState');
+  if(!web){ $('#installCard').hidden = true; return; }       // als lokale Datei geöffnet: nichts zu installieren
+  $('#btnSaveApp').hidden = false;
+  if(standalone){ $('#installAndroid').hidden=true; $('#installIos').hidden=true; state.textContent='✓ Läuft als installierte App.'; }
+  else if(ios){ $('#installAndroid').hidden=true; }
+  else if(/android/i.test(navigator.userAgent)){ $('#installIos').hidden=true; }
+  window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredInstall=e; $('#btnInstall').hidden=false; $('#btnInstall2').hidden=false; });
+  const doInstall = async()=>{ if(!deferredInstall) return; deferredInstall.prompt(); await deferredInstall.userChoice.catch(()=>{}); deferredInstall=null; $('#btnInstall').hidden=true; $('#btnInstall2').hidden=true; };
+  $('#btnInstall').onclick = doInstall; $('#btnInstall2').onclick = doInstall;
+  window.addEventListener('appinstalled', ()=>{ toast('Installiert'); state.textContent='✓ Installiert.'; });
+  if(persist && navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
+  if(!('serviceWorker' in navigator)) return;
+  let reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(reloading) return; reloading=true; location.reload(); });
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    const offer = w=>{ $('#updbar').classList.add('show'); $('#btnUpdate').onclick=()=>w.postMessage('skipWaiting'); };
+    if(reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener('updatefound', ()=>{ const w=reg.installing; w?.addEventListener('statechange', ()=>{ if(w.state==='installed' && navigator.serviceWorker.controller) offer(w); }); });
+    if(!navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(()=>{ state.textContent += (state.textContent?' ':'')+'Offline-Modus bereit.'; });
+    else state.textContent += (state.textContent?' ':'')+'Offline-Modus aktiv.';
+  }).catch(()=>{});
+}
+init();
+</script>
+</body>
+</html>
