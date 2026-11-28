@@ -51,6 +51,11 @@ header{background:var(--surface);border-bottom:1px solid var(--line);position:st
 .iconbtn:hover{background:var(--surface2)}
 .banner{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;border-radius:12px;padding:12px 14px;margin-bottom:16px;background:var(--warn-soft);font-size:14px}
 .banner.info{background:var(--accent-soft)}
+.banner.demo{background:var(--surface2);border:2px dashed var(--accent)}
+.demo-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.demo-pick{font:inherit;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.demo-pick:hover,.demo-pick:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+.demo-pick span{font-size:14px;color:var(--muted)}
 .banner .txt{flex:1 1 280px}
 .savestate{font-size:13px;margin:-8px 0 14px;color:var(--muted)}
 .savestate.ok{color:var(--ok)} .savestate.warn{color:var(--warn);font-weight:600}
@@ -323,7 +328,7 @@ nav button .short{display:none}
         <input type="file" id="impFile" accept=".json,.txt,application/json" style="max-width:320px" aria-label="Sicherungsdatei auswählen">
       </div>
     </div>
-    <div class="card">
+    <div class="card no-demo">
       <h3>Speichern auf diesem Gerät</h3>
       <label class="cb" style="padding:0"><input type="checkbox" id="persist"> Meine Eingaben auf diesem Gerät merken</label>
       <p class="hint">Ausschalten, wenn noch andere dieses Gerät benutzen. Dann sind die Eingaben beim Schließen der Seite weg, außer du sicherst sie vorher.</p>
@@ -348,7 +353,7 @@ nav button .short{display:none}
     </div>
     <div class="card">
       <h3>Hilfe</h3>
-      <div class="row"><button class="btn" id="btnWelcomeAgain">Einführung nochmal anzeigen</button></div>
+      <div class="row"><button class="btn" id="btnWelcomeAgain">Einführung nochmal anzeigen</button><button class="btn" data-demo>Demo mit Beispieldaten</button></div>
       <p class="hint">Darstellung hell oder dunkel: über das Symbol oben rechts.</p>
     </div>
     <details class="sec" id="advImport">
@@ -381,7 +386,7 @@ nav button .short{display:none}
       <div class="note warn"><b>Wichtig:</b> Weil nichts in einer Cloud liegt, mach ab und zu eine Sicherung (Tab „Sichern“). Die App erinnert dich daran.</div>
       <p class="hint web-only">Am Handy: Über „Zum Startbildschirm hinzufügen“ wird daraus eine App, die auch ohne Internet läuft.</p>
     </div>
-    <div class="dlg-actions"><button class="btn" id="wSkip">Erstmal nur umsehen</button><button class="btn primary" id="wNext">Los geht's</button></div>
+    <div class="dlg-actions"><button class="btn" id="wSkip">Erstmal nur umsehen</button><button class="btn" data-demo>Mit Beispieldaten ausprobieren</button><button class="btn primary" id="wNext">Los geht's</button></div>
   </div>
   <div id="wStep2" hidden>
     <div class="dlg-body">
@@ -398,6 +403,16 @@ nav button .short{display:none}
     </div>
     <div class="dlg-actions"><button class="btn" id="wBack">Zurück</button><button class="btn primary" id="wDone">Fertig, zur Checkliste</button></div>
   </div>
+</dialog>
+
+<dialog id="dlgDemo" aria-labelledby="dTitle">
+  <div class="dlg-body">
+    <h2 id="dTitle">Mit Beispieldaten ausprobieren</h2>
+    <p>Wähle eine erfundene Familie. So siehst du Checkliste, Fristen, Tipps, Briefe und das PDF-Ausfüllen mit echten Inhalten.</p>
+    <div id="demoList" class="demo-list"></div>
+    <p class="hint">Die Demo läuft getrennt von deinen eigenen Daten. Die bleiben unverändert, und mit „Demo beenden“ bist du sofort zurück.</p>
+  </div>
+  <div class="dlg-actions"><button class="btn" id="demoEnd" hidden>Demo beenden</button><button class="btn" data-close="#dlgDemo">Abbrechen</button></div>
 </dialog>
 
 <dialog id="dlgPrivacy" aria-labelledby="pTitle">
@@ -623,8 +638,10 @@ function deepMerge(base, add){
   }
   return base;
 }
-try{ const raw=load('fh.profile'); if(raw && persist) P = deepMerge(emptyProfile(), JSON.parse(raw)); }catch(e){}
+const DEMO = load('fh.demo')==='1';
+try{ const raw=load(DEMO ? 'fh.demo.profile' : 'fh.profile'); if(raw && (persist||DEMO)) P = deepMerge(emptyProfile(), JSON.parse(raw)); }catch(e){}
 function save(){
+  if(DEMO){ store('fh.demo.profile', JSON.stringify(P)); updateSaveState(); return; }
   lastChange=Date.now(); store('fh.lastChange', String(lastChange));
   if(persist){ try{ localStorage.setItem('fh.profile', JSON.stringify(P)); saveFailed=false; }catch(e){ saveFailed=true; } }
   updateSaveState(); renderBanner();
@@ -1774,7 +1791,8 @@ function relDays(ts){ const d=Math.floor((Date.now()-ts)/864e5); return d<=0?'he
 
 function updateSaveState(){
   const el=$('#saveState'); if(!el) return;
-  if(!STORAGE_OK || saveFailed){ el.textContent='⚠ Dieser Browser speichert gerade nicht. Bitte sichern!'; el.className='savestate warn'; }
+  if(DEMO){ el.textContent='Demo: Änderungen bleiben nur in der Demo'; el.className='savestate'; }
+  else if(!STORAGE_OK || saveFailed){ el.textContent='⚠ Dieser Browser speichert gerade nicht. Bitte sichern!'; el.className='savestate warn'; }
   else if(!persist){ el.textContent='⚠ Speichern ist ausgeschaltet'; el.className='savestate warn'; }
   else if(hasData()){ el.textContent='✓ Automatisch auf diesem Gerät gespeichert'; el.className='savestate ok'; }
   else { el.textContent=''; el.className='savestate'; }
@@ -1783,6 +1801,12 @@ function updateSaveState(){
 }
 function renderBanner(){
   const root=$('#banner'); if(!root) return; root.innerHTML='';
+  if(DEMO){
+    const d = DEMOS.find(x=>x.id===DEMO_ID);
+    root.append(h('div',{class:'banner demo',role:'status'}, h('div',{class:'txt'}, h('b',{},'Demo-Modus'+(d?': '+d.title:'')+'. '), 'Alles mit erfundenen Daten. Probier ruhig alles aus, deine eigenen Daten bleiben unverändert.'),
+      h('div',{class:'row'}, h('button',{class:'btn small',onclick:openDemoPicker},'Andere Familie'), h('button',{class:'btn small primary',onclick:endDemo},'Demo beenden'))));
+    return;
+  }
   const btnSave = h('button',{class:'btn small primary',onclick:openBackup},'Jetzt sichern');
   if(!STORAGE_OK || saveFailed){
     root.append(h('div',{class:'banner warn',role:'alert'}, h('div',{class:'txt'}, h('b',{},'Achtung: Hier wird nichts gespeichert. '), 'Dein Browser erlaubt kein Speichern (z. B. in einem privaten Fenster). Sichere deine Daten als Datei, bevor du die Seite schließt.'), h('div',{class:'row'}, btnSave)));
@@ -1832,7 +1856,7 @@ async function doBackup(viaShare){
       try{ await navigator.share({files:[new File([blob],name,{type:'application/json'})], title:'Familien-Formularhelfer Sicherung'}); }
       catch(e){ if(e.name==='AbortError') return; download(name, blob); }
     } else download(name, blob);
-    store('fh.lastBackup', String(Date.now())); closeDialog('#dlgBackup');
+    if(!DEMO) store('fh.lastBackup', String(Date.now())); closeDialog('#dlgBackup');
     toast(pw?'Verschlüsselte Sicherung gespeichert':'Sicherung gespeichert'); updateSaveState(); renderBanner();
   }catch(e){ $('#bkErr').textContent='Das hat nicht geklappt: '+e.message; }
 }
@@ -1872,6 +1896,80 @@ function gotoEt(){
   setTimeout(()=>{ const det=$('details[data-sec="kind"]'); if(det) det.open=true; const el=$('[data-path="kind.et"]'); if(el){ el.scrollIntoView({block:'center'}); el.focus(); } },40);
 }
 
+/* =========================================================
+   Demo-Modus: erfundene Beispielfamilien zum Ausprobieren.
+   Läuft in einem eigenen Speicherbereich (fh.demo.profile); die echten Daten bleiben unberührt.
+   ========================================================= */
+const dRel = n => toIso(addDays(today(), n));
+const DEMOS = [
+  { id:'muster', title:'Familie Muster', desc:'Angestellt, verheiratet, gesetzlich versichert. Geburt in etwa 9 Wochen.', data:()=>{ const et=dRel(63); return {
+    mutter:{vorname:'Lena', nachname:'Muster', geburtsname:'Beispiel', geburtsdatum:'1994-03-12', geburtsort:'Leipzig', staatsangehoerigkeit:'deutsch', steuerId:'12345678901', svNummer:'12120394B512', telefon:'0151 23456789', email:'lena.muster@example.org', krankenkasse:'Muster-BKK', kvArt:'gesetzlich pflichtversichert', kvNummer:'A123456780', erwerb:'angestellt', arbeitgeber:'Beispiel Logistik GmbH', arbeitgeberAnschrift:'Hafenstraße 10\n04109 Leipzig', personalnummer:'2048', wochenstunden:'38', nettoMonat:'2300'},
+    partner:{vorhanden:true, rolle:'Vater', vorname:'Jonas', nachname:'Muster', geburtsdatum:'1992-11-02', geburtsort:'Dresden', staatsangehoerigkeit:'deutsch', steuerId:'98765432109', svNummer:'65021192M014', telefon:'0160 98765432', email:'jonas.muster@example.org', krankenkasse:'Muster-AOK', kvArt:'gesetzlich pflichtversichert', kvNummer:'B987654320', erwerb:'angestellt', arbeitgeber:'Elektro Schmidt KG', arbeitgeberAnschrift:'Ringstraße 4\n04103 Leipzig', personalnummer:'77', wochenstunden:'40', nettoMonat:'2800'},
+    adresse:{strasse:'Gartenweg', hausnummer:'12', plz:'04107', ort:'Leipzig'},
+    haushalt:{familienstand:'verheiratet', heiratsdatum:'2021-06-19', heiratsort:'Leipzig'},
+    bank:{kontoinhaber:'Lena Muster', iban:'DE89370400440532013000', bic:'COBADEFFXXX', bank:'Commerzbank'},
+    kind:{et, nachname:'Muster', versichertBei:'Mutter', klinik:'Klinikum St. Georg'},
+    plan:{ezPartnerVon:et, ezPartnerBis:dRel(63+59), egMutter:'Lebensmonat 1–12 Basiselterngeld', egPartner:'Lebensmonat 1 und 13 Basiselterngeld', kitaAb:dRel(63+395), kitaStunden:'35'},
+    _status:{hebamme:true, ag:true}, _notes:{ag:'Am '+fmtDate(addDays(today(),-40))+' persönlich in der Personalabteilung abgegeben'},
+  }; } },
+  { id:'beamt', title:'Bea & Sam', desc:'Beamtin (privat versichert) und selbstständiger Partner, nicht verheiratet. Baby vor 3 Wochen geboren.', data:()=>{ const b=dRel(-21); return {
+    mutter:{vorname:'Bea', nachname:'Beispiel', geburtsdatum:'1990-07-08', geburtsort:'Regensburg', staatsangehoerigkeit:'deutsch', steuerId:'23456789012', telefon:'0170 1112223', email:'bea@example.org', krankenkasse:'Beispiel-PKV', kvArt:'privat versichert', kvNummer:'P-778899', erwerb:'verbeamtet', dienstherr:'Bayern', bezuegestelle:'Landesamt für Finanzen, Dienststelle Regensburg', beihilfestelle:'Landesamt für Finanzen, Beihilfestelle', beihilfeNr:'BH-123456', arbeitgeber:'Gymnasium am Dom', arbeitgeberAnschrift:'Domplatz 3\n93047 Regensburg', personalnummer:'345678', wochenstunden:'40'},
+    partner:{vorhanden:true, rolle:'Vater', vorname:'Sam', nachname:'Test', geburtsdatum:'1989-01-21', geburtsort:'Passau', staatsangehoerigkeit:'deutsch', steuerId:'34567890123', telefon:'0171 4445556', email:'sam@example.org', krankenkasse:'Beispiel-Ersatzkasse', kvArt:'gesetzlich freiwillig versichert', kvNummer:'S445566778', erwerb:'selbstständig', taetigkeit:'Grafikdesigner', finanzamt:'Finanzamt Regensburg', steuernummer:'244/123/45678', gewinnVorjahr:'48000', krankengeld:'gesetzlich mit Krankengeld (Wahlerklärung/Wahltarif)', wochenstunden:'45'},
+    adresse:{strasse:'Lindenstraße', hausnummer:'5', plz:'93047', ort:'Regensburg'},
+    haushalt:{familienstand:'ledig'},
+    bank:{kontoinhaber:'Bea Beispiel', iban:'DE02120300000020205100', bic:'BYLADEM1001', bank:'Deutsche Kreditbank'},
+    kind:{et:dRel(-14), geburtsdatum:b, vornamen:'Mia', nachname:'Beispiel', geschlecht:'weiblich', geburtsort:'Regensburg', klinik:'Klinik St. Hedwig', versichertBei:'Partner:in'},
+    plan:{ezMutterBis:dRel(-21+364), egMutter:'Lebensmonat 1–12 Basiselterngeld', egPartner:'Lebensmonat 13–14 Basiselterngeld', kitaAb:dRel(-21+400), kitaStunden:'30'},
+    _status:{hebamme:true, ag:true, vaterschaft:true, 'vaterschaft:ok':true, klinik:true, finanzamt:true, 'ez-m':true, 'ez-m:ok':true, standesamt:true, 'standesamt:ok':true, 'ag-geburt':true},
+    _notes:{vaterschaft:'Jugendamt Regensburg, Urkunde liegt im Ordner', standesamt:'3 Geburtsurkunden + Bescheinigungen erhalten', 'ez-m':'Bestätigung vom Schulamt erhalten'},
+  }; } },
+  { id:'allein', title:'Sina', desc:'Alleinerziehend, Minijob, familienversichert. Geburt in etwa 20 Wochen.', data:()=>{ const et=dRel(140); return {
+    mutter:{vorname:'Sina', nachname:'Probe', geburtsdatum:'2003-04-15', geburtsort:'Bochum', staatsangehoerigkeit:'deutsch', steuerId:'45678901234', telefon:'0176 5556667', email:'sina@example.org', krankenkasse:'Beispiel-Kasse', kvArt:'familienversichert', kvNummer:'F123123123', erwerb:'Minijob', arbeitgeber:'Café Sonnenschein', arbeitgeberAnschrift:'Marktplatz 2\n44787 Bochum', wochenstunden:'10', nettoMonat:'538'},
+    partner:{vorhanden:false},
+    adresse:{strasse:'Hauptstraße', hausnummer:'21', adresszusatz:'3. OG', plz:'44787', ort:'Bochum'},
+    haushalt:{familienstand:'ledig', alleinerziehend:true},
+    bank:{kontoinhaber:'Sina Probe', iban:'DE18430609671234567800', bic:'GENODEM1GLS', bank:'GLS Bank'},
+    kind:{et, nachname:'Probe', versichertBei:'Mutter'},
+    plan:{kitaAb:dRel(140+365), kitaStunden:'25'},
+    _status:{hebamme:true}, _notes:{},
+  }; } },
+];
+const DEMO_ID = load('fh.demo.id') || '';
+function startDemo(id){
+  const d = DEMOS.find(x=>x.id===id) || DEMOS[0];
+  store('fh.demo','1'); store('fh.demo.id', d.id); store('fh.demo.fresh','1');
+  store('fh.demo.profile', JSON.stringify(deepMerge(emptyProfile(), d.data())));
+  location.replace(location.pathname);
+}
+function endDemo(){
+  for(const k of ['fh.demo','fh.demo.id','fh.demo.profile','fh.demo.fresh']) store(k,null);
+  location.replace(location.pathname);
+}
+function openDemoPicker(){
+  const list=$('#demoList'); list.innerHTML='';
+  for(const d of DEMOS) list.append(h('button',{class:'demo-pick', onclick:()=>startDemo(d.id)}, h('b',{},d.title), h('span',{},d.desc)));
+  $('#demoEnd').hidden = !DEMO;
+  openDialog('#dlgDemo');
+}
+function initDemo(){
+  $('#demoEnd').onclick=endDemo;
+  for(const b of $$('[data-demo]')) b.onclick=()=>{ closeDialog('#dlgWelcome'); openDemoPicker(); };
+  if(DEMO){
+    document.documentElement.classList.add('is-demo');
+    for(const el of $$('.no-demo')) el.hidden = true;
+    if(load('fh.demo.fresh')){ store('fh.demo.fresh',null); showTab('liste'); toast('Demo gestartet: '+((DEMOS.find(x=>x.id===DEMO_ID)||{}).title||'Beispieldaten')); }
+  }
+  // Startseite-Link „Mit Beispieldaten ausprobieren“: app/?demo (Auswahl) oder app/?demo=muster
+  const q = new URLSearchParams(location.search);
+  if(q.has('demo')){
+    history.replaceState(null,'',location.pathname);
+    const id=q.get('demo');
+    if(id && DEMOS.some(d=>d.id===id)) startDemo(id); else openDemoPicker();
+    return true;
+  }
+  return false;
+}
+
 function initUx(){
   if(PLATFORM!=='web') for(const el of $$('.web-only')) el.hidden = true;
   applyTheme(load('fh.theme')||'');
@@ -1891,10 +1989,11 @@ function initUx(){
   $('#btnWelcomeAgain').onclick=()=>openWelcome(1);
   // Warnen, wenn ungesicherte Daten beim Schließen verloren gingen
   window.addEventListener('beforeunload', e=>{
-    if((!persist || !STORAGE_OK || saveFailed) && unsavedSinceBackup()){ e.preventDefault(); e.returnValue=''; }
+    if(!DEMO && (!persist || !STORAGE_OK || saveFailed) && unsavedSinceBackup()){ e.preventDefault(); e.returnValue=''; }
   });
+  const viaLink = initDemo();
   updateSaveState(); renderBanner();
-  if(!load('fh.welcomed') && !hasData()) openWelcome(1);
+  if(!DEMO && !viaLink && !load('fh.welcomed') && !hasData()) openWelcome(1);
 }
 
 function init(){
@@ -1912,7 +2011,7 @@ function init(){
   try{ const ki=JSON.parse(load('fh.ki')||'null'); if(ki){ $('#kiUrl').value=ki.url; $('#kiModel').value=ki.model; } }catch(e){}
   // Daten
   $('#btnTemplate').onclick=()=>download('vorlage_familiendaten.txt', templateText(), 'text/plain;charset=utf-8');
-  $('#impFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ await importText(await f.text(), $('#impPw').value); store('fh.lastBackup', String(Date.now())); updateSaveState(); renderBanner(); }catch(err){ toast(err.message); } e.target.value=''; };
+  $('#impFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ await importText(await f.text(), $('#impPw').value); if(!DEMO) store('fh.lastBackup', String(Date.now())); updateSaveState(); renderBanner(); }catch(err){ toast(err.message); } e.target.value=''; };
   $('#btnImportText').onclick=async()=>{ try{ await importText($('#impText').value, $('#impPw').value); $('#impText').value=''; }catch(err){ toast('Import fehlgeschlagen: '+err.message); } };
   $('#persist').checked=persist;
   $('#persist').onchange=e=>setPersist(e.target.checked);
