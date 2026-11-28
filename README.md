@@ -9,6 +9,14 @@
 
 Die Website ist reines statisches HTML. Es gibt keinen Server, der Daten entgegennimmt, keine Anmeldung, kein Tracking und keine Cookies.
 
+## Einfach zu bedienen
+
+- **Willkommen beim ersten Start:** kurze Erklärung, Datenschutz in einfachen Worten und 5 schnelle Fragen (Termin, Beruf, Versicherung, zu zweit?, verheiratet?). Danach sind Checkliste und Fristen sofort passend.
+- **Erinnerung ans Sichern:** Ein Hinweis erscheint, wenn es noch keine oder nur eine ältere Sicherung gibt. Ist das Speichern aus oder blockiert der Browser es (z. B. privates Fenster), gibt es eine deutliche Warnung, auch beim Schließen der Seite.
+- **Sichern mit einem Knopf:** optional mit Passwort; am Handy direkt in Drive, Dateien oder Mail ablegen.
+- **Datenschutz zum Antippen:** Das Schloss-Symbol oben erklärt, wie die Daten geschützt sind.
+- **Hell/Dunkel** über das Symbol oben rechts (automatisch, hell, dunkel), **Hilfe** über das Fragezeichen.
+
 ## Was die App kann
 
 | Bereich | Funktion |
@@ -19,7 +27,7 @@ Die Website ist reines statisches HTML. Es gibt keinen Server, der Daten entgege
 | **Tipps** | 36 Tipps zu Steuern (z. B. Steuerklassenwechsel mit persönlicher Frist, Progressionsvorbehalt, Betreuungskosten), Geld und Leistungen, Job und Rechten, Gesundheit, Organisation und Absicherung. Gefiltert nach euren Daten, nach Kategorien sortiert, teilweise abhakbar. |
 | **Anträge** | Für 11 Vorgänge: wo der Antrag hingeht, welche Unterlagen du brauchst, und alle Werte mit Kopier-Knopf (ideal für Online-Portale wie ElterngeldDigital). Fertige Briefe: Mitteilung der Schwangerschaft an den Arbeitgeber, Elternzeit-Anmeldung für beide Elternteile, Datenblatt. Drucken, als PDF speichern oder per Handy teilen. |
 | **PDF** | Du lädst ein offizielles, ausfüllbares PDF (z. B. Kindergeld KG1 und Anlage Kind). Die App erkennt die Felder, trägt deine Daten ein, und du lädst das fertige PDF herunter oder teilst es. Die Zuordnung pro Formular wird gemerkt. |
-| **Sichern** | Datensicherung als Datei, optional mit Passwort verschlüsselt (AES-256-GCM). Import aus Datei oder als Text: JSON oder Zeilen wie `mutter.vorname: Anna`. |
+| **Sichern & Einstellungen** | Sicherungsdatei, optional mit Passwort verschlüsselt (AES-256-GCM), und Wiederherstellen. Speichern auf dem Gerät ein- oder ausschalten, alles löschen, App installieren. Für Fortgeschrittene: Daten als Text einfügen (JSON oder Zeilen wie `mutter.vorname: Anna`). |
 
 ## Angepasst an eure Situation
 
