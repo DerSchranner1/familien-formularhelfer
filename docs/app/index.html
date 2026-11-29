@@ -124,6 +124,7 @@ details.sec>.body{padding:0 16px 16px}
 .kv td.v{font-weight:550;word-break:break-word}
 .kv td.v.empty{color:var(--warn);font-weight:500;font-style:italic}
 .kv td:last-child{width:1%;white-space:nowrap}
+.kv .btn{white-space:nowrap;max-width:none}
 ul.docs{margin:6px 0 0;padding-left:18px;font-size:14px}
 .letter{width:100%;min-height:340px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg)}
 /* PDF mapping */
@@ -1926,7 +1927,7 @@ const DEMOS = [
     haushalt:{familienstand:'verheiratet', heiratsdatum:'2021-06-19', heiratsort:'Leipzig'},
     bank:{kontoinhaber:'Lena Muster', iban:'DE89370400440532013000', bic:'COBADEFFXXX', bank:'Commerzbank'},
     kind:{et, nachname:'Muster', versichertBei:'Mutter', klinik:'Klinikum St. Georg'},
-    plan:{ezPartnerVon:et, ezPartnerBis:dRel(63+59), egMutter:'Lebensmonat 1–12 Basiselterngeld', egPartner:'Lebensmonat 1 und 13 Basiselterngeld', kitaAb:dRel(63+395), kitaStunden:'35'},
+    plan:{ezMutterBis:dRel(63+364), ezPartnerVon:et, ezPartnerBis:dRel(63+59), egMutter:'Lebensmonat 1–12 Basiselterngeld', egPartner:'Lebensmonat 1 und 13 Basiselterngeld', kitaAb:dRel(63+395), kitaStunden:'35'},
     _status:{hebamme:true, ag:true}, _notes:{ag:'Am '+fmtDate(addDays(today(),-40))+' persönlich in der Personalabteilung abgegeben'},
   }; } },
   { id:'beamt', title:'Bea & Sam', desc:'Beamtin (privat versichert) und selbstständiger Partner, nicht verheiratet. Baby vor 3 Wochen geboren.', data:()=>{ const b=dRel(-21); return {

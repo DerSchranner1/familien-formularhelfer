@@ -209,12 +209,16 @@ jobs:
           make_latest: true
           files: files/*
           body: |
-            **Downloads** für Android, Windows, Mac und Linux findest du unten bei „Assets“, oder bequem auf der Startseite:
-            https://derschranner1.github.io/familien-formularhelfer/
+            ## ⬇️ Herunterladen
 
-            - **Android:** `Familien-Formularhelfer.apk` herunterladen und öffnen; einmalig „Aus dieser Quelle zulassen“.
-            - **Windows:** `Familien-Formularhelfer-Windows-Setup.exe`; bei der Warnung „Weitere Informationen“ → „Trotzdem ausführen“.
-            - **Mac:** `Familien-Formularhelfer-macOS.dmg`; App in „Programme“ ziehen, beim ersten Start Rechtsklick → „Öffnen“.
-            - **Linux:** `Familien-Formularhelfer-Linux.AppImage` ausführbar machen und starten.
+            | | Download | Beim ersten Öffnen |
+            |---|---|---|
+            | **Android** | [Familien-Formularhelfer.apk](https://github.com/${{ github.repository }}/releases/download/v${{ needs.prepare.outputs.version }}/Familien-Formularhelfer.apk) | einmalig „Aus dieser Quelle zulassen“ |
+            | **Windows** | [Familien-Formularhelfer-Windows-Setup.exe](https://github.com/${{ github.repository }}/releases/download/v${{ needs.prepare.outputs.version }}/Familien-Formularhelfer-Windows-Setup.exe) | „Weitere Informationen“ → „Trotzdem ausführen“ |
+            | **Mac** (Apple-Chip & Intel) | [Familien-Formularhelfer-macOS.dmg](https://github.com/${{ github.repository }}/releases/download/v${{ needs.prepare.outputs.version }}/Familien-Formularhelfer-macOS.dmg) | App in „Programme“ ziehen, Rechtsklick → „Öffnen“ |
+            | **Linux** | [Familien-Formularhelfer-Linux.AppImage](https://github.com/${{ github.repository }}/releases/download/v${{ needs.prepare.outputs.version }}/Familien-Formularhelfer-Linux.AppImage) | ausführbar machen und starten |
+            | **iPhone & iPad** | [im Browser öffnen](https://derschranner1.github.io/familien-formularhelfer/app/) | in Safari: Teilen □↑ → „Zum Home-Bildschirm“ |
 
-            Alle Daten bleiben auf deinem Gerät. Die Prüfsummen stehen in `SHA256SUMS.txt`.
+            Ohne Installation: **[im Browser starten](https://derschranner1.github.io/familien-formularhelfer/app/)** · erst mal schauen: **[mit Beispieldaten ausprobieren](https://derschranner1.github.io/familien-formularhelfer/app/?demo)**
+
+            Alle Daten bleiben auf deinem Gerät. Die Apps sind nicht über App-Stores verteilt, deshalb warnt dein Gerät beim ersten Öffnen. Prüfsummen: `SHA256SUMS.txt`.

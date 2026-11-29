@@ -1,19 +1,42 @@
+<div align="center">
+
+<img src="public/icons/icon-192.png" width="96" height="96" alt="">
+
 # Familien-Formularhelfer
 
-**Einmal Daten eingeben, alle Anträge rund um Schwangerschaft und Geburt damit ausfüllen. Als Website, Android-App und Desktop-Programm, offline, und die Daten bleiben auf dem Gerät.**
+**Alle Anträge rund um Schwangerschaft und Geburt: einmal eingeben, nichts vergessen.**<br>
+Kostenlos · ohne Konto · Daten bleiben auf deinem Gerät · funktioniert offline
 
-**Startseite mit allen Downloads:** https://derschranner1.github.io/familien-formularhelfer/
+### [🌐 Startseite](https://derschranner1.github.io/familien-formularhelfer/) · [▶ Im Browser starten](https://derschranner1.github.io/familien-formularhelfer/app/) · [🧪 Mit Beispieldaten ausprobieren](https://derschranner1.github.io/familien-formularhelfer/app/?demo)
 
-## Herunterladen
+</div>
 
-| Gerät | Download | Hinweis |
+## ⬇️ Herunterladen
+
+| | Download | Beim ersten Öffnen |
 |---|---|---|
-| Im Browser | [App starten](https://derschranner1.github.io/familien-formularhelfer/app/) | ohne Installation; am Handy „Zum Startbildschirm hinzufügen“ |
-| Android | [Familien-Formularhelfer.apk](https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer.apk) | einmalig „Aus dieser Quelle zulassen“ |
-| Windows | [Familien-Formularhelfer-Windows-Setup.exe](https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer-Windows-Setup.exe) | Warnung: „Weitere Informationen“ → „Trotzdem ausführen“ |
-| Mac | [Familien-Formularhelfer-macOS.dmg](https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer-macOS.dmg) | Apple-Chip und Intel; beim ersten Start Rechtsklick → „Öffnen“ |
-| Linux | [Familien-Formularhelfer-Linux.AppImage](https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer-Linux.AppImage) | ausführbar machen und starten |
-| iPhone/iPad | über Safari | Website öffnen → Teilen □↑ → „Zum Home-Bildschirm“ (kein App Store) |
+| **Android** | [**Familien-Formularhelfer.apk**](https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer.apk) | einmalig „Aus dieser Quelle zulassen“ |
+| **Windows** | [**Familien-Formularhelfer-Windows-Setup.exe**](https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer-Windows-Setup.exe) | „Weitere Informationen“ → „Trotzdem ausführen“ |
+| **Mac** (Apple-Chip & Intel) | [**Familien-Formularhelfer-macOS.dmg**](https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer-macOS.dmg) | App in „Programme“ ziehen, Rechtsklick → „Öffnen“ |
+| **Linux** | [**Familien-Formularhelfer-Linux.AppImage**](https://github.com/DerSchranner1/familien-formularhelfer/releases/latest/download/Familien-Formularhelfer-Linux.AppImage) | ausführbar machen und starten |
+| **iPhone & iPad** | [im Browser öffnen](https://derschranner1.github.io/familien-formularhelfer/app/) | in Safari: Teilen □↑ → „Zum Home-Bildschirm“ |
+
+Alle Versionen und Änderungen: [Releases](https://github.com/DerSchranner1/familien-formularhelfer/releases)
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/liste.png" width="200" alt="Checkliste"><br><sub>Checkliste</sub></td>
+    <td align="center"><img src="docs/screenshots/fristen.png" width="200" alt="Fristen"><br><sub>Fristen</sub></td>
+    <td align="center"><img src="docs/screenshots/tipps.png" width="200" alt="Tipps"><br><sub>Tipps</sub></td>
+    <td align="center"><img src="docs/screenshots/brief.png" width="200" alt="Fertiger Brief"><br><sub>Fertige Briefe</sub></td>
+  </tr>
+</table>
+
+<sub>Bildschirmfotos aus dem Demo-Modus mit erfundenen Daten.</sub>
+
+## Worum es geht
+
+Rund um Schwangerschaft und Geburt kommen in Deutschland viele Anträge auf einmal: Mutterschaftsgeld, Elterngeld, Kindergeld, Elternzeit, Krankenkasse, Standesamt, Kita und mehr. Der Formularhelfer fragt deine Daten einmal ab und zeigt dann, was wann wohin muss, mit Checkliste, Fristen, fertigen Briefen und automatisch ausgefüllten PDFs. Er passt sich an eure Situation an, auch für Beamt:innen, Selbstständige und Alleinerziehende.
 
 Die Apps sind nicht über App-Stores verteilt und nicht kostenpflichtig signiert, deshalb warnen Android, Windows und macOS beim ersten Öffnen. Alle Versionen enthalten dieselbe App und schicken nichts ins Internet. Es gibt keinen Server, der Daten entgegennimmt, keine Anmeldung, kein Tracking und keine Cookies.
 
