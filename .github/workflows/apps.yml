@@ -96,6 +96,11 @@ jobs:
           echo "APP_VERSION_NAME=$VER" >> "$GITHUB_ENV"
           echo "APP_VERSION_CODE=$((MA*10000 + MI*100 + PA))" >> "$GITHUB_ENV"
 
+      - name: Secret prüfen
+        if: env.ANDROID_KEYSTORE_PASSWORD == ''
+        run: |
+          echo "::warning::Das Repository-Secret ANDROID_KEYSTORE_PASSWORD ist für diesen Lauf nicht verfügbar. Es muss unter Settings → Secrets and variables → Actions im Reiter „Secrets“ bei „Repository secrets“ stehen (nicht bei Variables, Environments, Codespaces oder Dependabot)."
+
       - name: Signaturschlüssel bereitstellen
         if: env.ANDROID_KEYSTORE_PASSWORD != ''
         run: |
@@ -120,6 +125,15 @@ jobs:
           fi
           echo "ANDROID_KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
 
+      - name: Gradle-Zwischenspeicher
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('native/android/**/*.gradle', 'native/android/gradle/wrapper/gradle-wrapper.properties', 'native/package-lock.json') }}
+          restore-keys: gradle-${{ runner.os }}-
+
       - name: Android-App bauen
         working-directory: native
         run: |
@@ -127,7 +141,13 @@ jobs:
           npm run sync
           cd android
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease
+          # Maven-Server antworten gelegentlich mit „429 Too Many Requests“: bis zu 3 Versuche mit Pause
+          for i in 1 2 3; do
+            ./gradlew --no-daemon assembleRelease && break
+            if [ "$i" = 3 ]; then exit 1; fi
+            echo "::warning::Android-Bau fehlgeschlagen (Versuch $i), neuer Versuch in $((i*60)) Sekunden"
+            sleep $((i*60))
+          done
 
       - name: APK prüfen und einsammeln
         run: |
